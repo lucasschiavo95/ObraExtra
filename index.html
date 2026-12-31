@@ -1,0 +1,40 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ObraExtra • Adicionais</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#192e2a;font:15px system-ui}header{background:white;border-bottom:1px solid #dee4df}nav,main{max-width:1130px;margin:auto;padding:0 22px}nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{height:74px}strong{font-size:22px;letter-spacing:-1px}strong:before{content:'◩';background:#153f36;color:#c5f676;padding:3px 9px;border-radius:9px;margin-right:9px}button,select,input,textarea{border:1px solid #d9dfdb;background:white;color:inherit;border-radius:9px;padding:11px 15px;font:inherit;max-width:100%}button,select{cursor:pointer;font-weight:600}button:hover{filter:brightness(.94)}.primary{background:#174638;color:white;border-color:transparent}main{padding-block:32px}h1,h2,p{margin:0 0 10px}h1{letter-spacing:-1px;font-size:29px}h2{font-size:20px}small,label,p{color:#63756e}section,article{border-radius:17px;overflow:hidden;margin-top:22px;background:white;border:1px solid #dfe5df}section{background:#123e35;color:white;position:relative;padding:28px 32px}svg{position:absolute;right:0;bottom:0;height:100%;width:44%;opacity:.72}section div{position:relative}section small{color:#c4dbcf}section b{font-size:36px;display:block;margin:6px 0 15px;letter-spacing:-1px}em{color:#c9f882;font-style:normal;font-weight:600}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.stats article{padding:21px;margin-top:16px}.stats b{display:block;font-size:23px;margin-top:7px}article .row{padding:21px}article h2{margin:0}.item{display:grid;grid-template-columns:1fr 155px 160px 15px;width:100%;align-items:center;text-align:left;border:0;border-top:1px solid #edf0ed;border-radius:0;padding:18px 22px;gap:10px;overflow-wrap:anywhere}.item small{display:block;font-weight:400;margin-top:4px}.item span{width:fit-content;border-radius:30px;padding:5px 11px;font-size:13px}.s0{background:#fff2d7;color:#925a09}.s1{background:#e6effe;color:#34589b}.s2{background:#dcf6e6;color:#156341}dialog{width:min(460px,95%);padding:26px;border:0;border-radius:18px;color:inherit;overflow-wrap:anywhere}dialog::backdrop{background:#102b2677}label{display:block;margin:14px 0}input,textarea{display:block;width:100%;margin-top:5px;color:#152a23}footer{margin-top:22px;flex-wrap:wrap}dialog p{white-space:pre-wrap}#info{font-size:13px;margin:18px 0}#project{max-width:53%}
+@media(max-width:680px){nav,main{padding-inline:13px}button,select{font-size:13px;padding:10px}h1{font-size:22px}strong{font-size:19px}.stats{gap:5px}.stats article{padding:10px 6px;border-radius:10px}.stats b{font-size:14px}.stats small{font-size:11px}.item{grid-template-columns:1fr auto;padding:15px;font-size:13px}.item i{display:none}section{padding:20px}section b{font-size:27px}svg{opacity:.24}article .row{padding:14px}h2{font-size:17px}}
+@media print{body>*:not(dialog),footer{display:none!important}dialog{position:static;width:100%}dialog::backdrop{background:white}}
+</style>
+<header><nav><strong>ObraExtra</strong><button onclick="newJob()">＋ Nova obra</button></nav></header>
+<main><div class="row"><h1>Visão geral</h1><select id="project" aria-label="Obra" onchange="db.index=+this.value;save()"></select></div>
+<section><svg viewBox="0 0 450 180" fill="none" stroke="#a4d7b6"><defs><pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 22V0H22" opacity=".22"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/><path d="M10 168H450M56 168V85L162 20 269 85V168M40 92L162 15 283 92M162 15H307L428 92H283M269 85H406V168M83 168V99H238V168M95 168V111H166V168M178 168V111H226V168M287 112H385V149H287ZM320 112V149M352 112V149M117 64H206M162 20V84M56 85H269M130 111V168"/><path stroke-dasharray="4 5" d="M20 85H450M162 0V180M406 36V180M56 24V180"/></svg><div id="summary"></div></section>
+<div class="stats" id="stats"></div><article><div class="row"><h2>Serviços adicionais</h2><button class="primary" onclick="extra()">＋ Novo adicional</button></div><div id="items"></div></article><p id="info">Protótipo local • Dados salvos somente neste navegador. A primeira obra é fictícia.</p></main>
+<dialog id="modal"><form id="form"></form></dialog>
+<script>
+const $=id=>document.getElementById(id),money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),states=['Pendente','Aprovado','Recebido']
+let db=JSON.parse(localStorage.getItem('obraExtra1')||'null')||{index:0,jobs:[{name:'Casa Ipê · Exemplo',client:'Mariana Costa',base:8500000,list:[['Instalação de pontos elétricos',75000,32000,0],['Revestimento da varanda',140000,98000,1],['Pintura do escritório',90000,35000,2],['Alteração hidráulica da cozinha',120000,60000,2]]}]}
+const job=()=>db.jobs[db.index]
+function save(){
+localStorage.setItem('obraExtra1',JSON.stringify(db))
+const j=job(),s=[0,0,0]
+$('project').innerHTML=db.jobs.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+'</option>').join('')
+$('project').value=db.index
+$('items').innerHTML=j.list.map(([name,a,b,k],i)=>{s[k]+=a+b;return '<button class="item" onclick="detail('+i+')"><div>'+esc(name)+'<small>Adicional #'+String(j.list.length-i).padStart(3,'0')+'</small></div><span class="s'+k+'">'+states[k]+'</span><b>'+money(a+b)+'</b><i>›</i></button>'}).join('')||'<p style="padding:20px">Cadastre o primeiro serviço adicional desta obra.</p>'
+$('summary').innerHTML='<small>Valor atualizado da obra · '+esc(j.client)+'</small><b>'+money(j.base+s[1]+s[2])+'</b>Contrato de '+money(j.base)+' <em> + '+money(s[1]+s[2])+' em adicionais</em>'
+$('stats').innerHTML=['Em aprovação','A receber','Recebido'].map((v,i)=>'<article><small>'+v+'</small><b>'+money(s[i])+'</b></article>').join('')
+}
+const field=(title,id,num=false)=>'<label>'+title+'<input required name="'+id+'" '+(num?'type="number" min="0" max="999999999" step=".01" inputmode="decimal"':'maxlength="160" pattern=".*[^ ].*"')+'></label>'
+function show(title,body,action,fn){
+$('form').innerHTML='<h2>'+title+'</h2>'+body+'<footer><button type="button" onclick="$(\'modal\').close()">Fechar</button>'+(action?'<button class="primary">'+action+'</button>':'')+'</footer>'
+$('form').onsubmit=e=>{e.preventDefault();if(fn&&fn(Object.fromEntries(new FormData(e.target)))===false)return;save();$('modal').close()}
+$('modal').showModal()
+}
+const cents=v=>Math.round(Number(v)*100)
+function newJob(){show('Nova obra',field('Nome da obra','name')+field('Cliente','client')+field('Contrato original (R$)','base',true),'Criar obra',v=>{db.index=db.jobs.push({...v,base:cents(v.base),list:[]})-1})}
+function extra(){show('Novo adicional',field('Descrição do serviço','name')+field('Mão de obra (R$)','a',true)+field('Materiais (R$)','b',true)+'<p id="total"></p>','Criar proposta',v=>{if(!cents(v.a)&&!cents(v.b)){alert('Informe um valor positivo.');return false}job().list.unshift([v.name,cents(v.a),cents(v.b),0]);$('form').oninput=null})
+$('form').oninput=()=>{if($('total'))$('total').textContent='Total '+money(cents($('form').elements.a.value)+cents($('form').elements.b.value))}}
+function detail(i){
+let j=job(),x=j.list[i],[name,a,b,k]=x
+show('Adicional #'+(j.list.length-i)+' · '+states[k],'<p>'+esc(j.name)+' · '+esc(j.client)+'</p><h3>'+esc(name)+'</h3><p>Mão de obra  '+money(a)+'<br>Materiais  '+money(b)+'</p><h2>Total '+money(a+b)+'</h2>'+(k?'<p>Aprovação local por '+esc(x[4])+' em '+esc(x[5])+'</p>':'')+(k===2?'<p>Recebido em '+esc(x[6])+'</p>':'')+'<button type="button" onclick="window.print()">Imprimir / PDF</button>'+(k===0?field('Nome de quem aprova neste dispositivo','sign')+'<small>Simulação de aceite local, sem autenticação.</small>':''),['Registrar aprovação','Confirmar recebimento'][k],v=>{let now=new Date().toLocaleString('pt-BR');if(k===0){x[4]=v.sign;x[5]=now}else if(k===1)x[6]=now;x[3]=Math.min(2,k+1)})
+}
+save()
+</script></html>
