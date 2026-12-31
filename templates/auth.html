@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="welcome">
+<div class="cover"><small>GESTÃO DE OBRAS</small><h1>Cada extra<br>na ponta do lápis.</h1><p>Do primeiro orçamento ao último recebimento.</p></div>
+<form method="post" class="auth">{% csrf_token %}
+{% if signup %}<h1>Crie sua conta</h1><p>Escolha um usuário e uma senha para começar.</p>{% else %}<h1>Boas-vindas</h1><p>Entre para acompanhar suas obras.</p>{% endif %}
+{{form.as_p}}
+<button>{% if signup %}Criar conta{% else %}Entrar{% endif %}</button>
+{% if signup %}<p>Já tem uma conta? <a href="/entrar/">Entrar</a></p>{% else %}<p>Primeiro acesso? <a href="/cadastro/">Criar conta</a></p>{% endif %}
+</form></div>
+{% endblock %}

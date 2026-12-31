@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% load br %}
+{% block content %}
+<section class="sheet">
+{% if not public %}<a class="screen" href="/obra/{{x.job_id}}/">← {{x.job}}</a>{% endif %}
+<div class="line"><small>PROPOSTA #{{x.id}} · {{x.created|date:"d/m/Y"}}</small><span class="pill {{x.label}}">{{x.label}}</span></div>
+<h1>{{x.title}}</h1><p>{{x.job}} · {{x.job.client}}</p>
+<div>{{x.description|linebreaksbr}}</div>
+<div class="cost"><div class="line">Mão de obra <b>{{x.labor|br}}</b></div><div class="line">Materiais <b>{{x.materials|br}}</b></div><h2 class="line">Total <b>{{x.total|br}}</b></h2></div>
+{% if x.decided %}<p>{{x.status}} {% if x.signer %}por {{x.signer}}{% endif %} em {{x.decided|date:"d/m/Y H:i"}}. {{x.note}}</p>{% endif %}
+{% if public %}
+{% if x.status == 'Pendente' %}
+<form method="post" class="screen">{% csrf_token %}{{form.non_field_errors}}{{form.action.errors}}{{form.signer.as_field_group}}{{form.note.as_field_group}}
+<p>Ao aprovar, você concorda com o serviço e o valor descritos acima. Seu nome e a data serão registrados.</p>
+<button name="action" value="Aprovado" data-confirm="Confirmar a aprovação desta proposta?">Aprovar proposta</button>
+<button class="plain" name="action" value="Recusado" data-confirm="Recusar esta proposta?">Recusar</button></form>{% endif %}
+{% else %}
+{% if x.previous %}<a href="/adicional/{{x.previous_id}}/">Versão anterior #{{x.previous_id}}</a>{% endif %}
+{% if x.revision %}<a href="/adicional/{{x.revision.id}}/">Ver revisão #{{x.revision.id}}</a>{% endif %}
+{% if x.status == 'Aprovado' %}
+<h2>Recebimentos</h2>
+{% for payment in x.payments.all %}<p>{{payment.created|date:"d/m/Y H:i"}} · {{payment.method}} · {{payment.value|br}}</p>{% endfor %}
+<b>Saldo a receber {{x.balance|br}}</b>
+{% if x.balance %}<form method="post" class="screen">{% csrf_token %}{{form.as_p}}<button name="action" value="pay" data-confirm="Confirmar que o dinheiro já foi recebido?">Registrar recebimento</button></form>{% endif %}
+{% endif %}
+<div class="screen"><h2>Link do cliente</h2><p>Qualquer pessoa com o link pode consultar a proposta e responder enquanto ela estiver pendente.</p>
+<input readonly aria-label="Link do cliente" value="{{link}}" id="url">
+<footer><button id="copy">Copiar link</button><a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text={{link|urlencode:''}}">WhatsApp ↗</a><a target="_blank" rel="noopener" href="{{link}}">Visualizar ↗</a></footer>
+{% if not x.revision and not x.job.archived %}{% if x.status == 'Pendente' or x.status == 'Recusado' %}<a href="/obra/{{x.job_id}}/revisar/{{x.id}}/">Revisar proposta</a>{% endif %}{% endif %}
+<form method="post">{% csrf_token %}<button class="plain" name="action" value="revoke" data-confirm="Desativar o link atual e gerar outro?">Trocar link</button>
+{% if x.status == 'Pendente' %}<button class="plain" name="action" value="cancel" data-confirm="Cancelar esta proposta definitivamente?">Cancelar proposta</button>{% endif %}</form></div>
+{% endif %}
+<button class="plain screen" id="print">Imprimir / salvar PDF</button>
+</section>
+{% endblock %}

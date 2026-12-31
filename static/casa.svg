@@ -1,0 +1,26 @@
+<svg viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="wood" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#b16f46"/><path stroke="#693a29" d="M1 0V6"/></pattern>
+<pattern id="glass" width="39" height="130" patternUnits="userSpaceOnUse"><rect width="39" height="130" fill="#294d47"/><path stroke="#102e28" stroke-width="4" d="M2 0V130"/></pattern>
+<g id="tree"><path fill="#44735c" d="M0 0Q-49 8 0-162Q49 8 0 0"/><path stroke="#153e32" stroke-width="3" d="M0 28V-106M0-28L-14-49M0-45L11-68"/></g>
+</defs>
+<circle cx="434" cy="115" r="85" fill="#e8a86c"/>
+<path fill="#315e4d" d="M0 192Q99 93 288 167T600 107V340H0"/>
+<use href="#tree" x="74" y="247"/><use href="#tree" x="36" y="282"/><use href="#tree" x="532" y="208"/><use href="#tree" x="571" y="240"/>
+<path fill="#c9bba1" d="M150 114L259 76L489 119V253H150"/>
+<path fill="#f8edcf" d="M259 76L489 119V230L259 202"/>
+<path fill="url(#wood)" d="M150 114L259 76V224H150"/>
+<path fill="url(#glass)" d="M277 105L470 139V200L277 175"/>
+<path fill="#17342e" d="M277 105L470 139V151L277 126"/>
+<path fill="#b3a68c" d="M91 209L240 165V313H91"/>
+<path fill="#f6ebcf" d="M240 165L527 201V317L240 313"/>
+<path fill="url(#glass)" d="M257 189L422 207V301H257"/>
+<path fill="url(#wood)" d="M422 207L508 216V303H422"/>
+<path fill="#0a2825" opacity=".65" d="M257 189L508 216V232L302 221L257 275"/>
+<path fill="#23433a" d="M111 222L222 195V302H111"/>
+<path fill="#f6ebcf" d="M110 241L153 232V302H110"/>
+<path fill="#0e3028" d="M0 270L210 308L600 298V340H0"/>
+<path fill="#bdb59e" d="M161 340L267 302H370L335 340"/>
+<path stroke="#39493b" stroke-width="3" d="M218 319H356M241 310H364M190 330H346"/>
+<path fill="#729368" d="M0 322V245Q32 245 48 283Q77 228 117 290Q180 259 214 322M380 317Q398 269 443 286Q456 240 519 270Q562 214 600 246V317"/>
+</svg>
