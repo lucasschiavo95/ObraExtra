@@ -4,6 +4,13 @@
     <a href="{% if old %}{% url 'detail' old.id %}{% elif job %}{% url 'job' job.id %}{% else %}{% url 'dashboard' %}{% endif %}">← Voltar</a>
     <h1>{% if old %}Revisar proposta #{{ old.id }}{% elif job %}Novo adicional{% else %}Nova obra{% endif %}</h1>
     {% if job %}<p>{{ job }} · {{ job.client }}</p>{% endif %}
+    {% if job %}
+        {% if user.business.name %}
+            <small>Prestador · {{ user.business.name }}{% if user.business.contact %} · {{ user.business.contact }}{% endif %}</small>
+        {% else %}
+            <p class="hint"><a href="{% url 'profile' %}">Preencha seu perfil</a> para incluir nome e contato na proposta.</p>
+        {% endif %}
+    {% endif %}
     {% if old.note %}<div class="decision">Observação do cliente<br>{{ old.note }}</div>{% endif %}
     <form method="post">
         {% csrf_token %}

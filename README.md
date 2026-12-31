@@ -16,13 +16,19 @@ python manage.py runserver
 
 No Windows, ative com `.venv\Scripts\activate`. Abra http://127.0.0.1:8000/ e clique em **Criar conta**. O servidor de desenvolvimento usa DEBUG e uma chave temporária. Após reiniciá-lo, entre de novo. Os dados continuam no SQLite. Para redefinir uma senha localmente, use `python manage.py changepassword USUARIO` no ambiente virtual.
 
+## Conta e administração
+
+Em **Minha conta**, escolha o nome profissional e o contato comercial que o cliente poderá ver nas propostas e nos PDFs. O preenchimento é opcional. Cada emissão ou revisão guarda os dados da época. Documentos anteriores continuam como estavam. A troca de senha exige a senha atual e mantém a sessão atual aberta.
+
+Para habilitar a consulta administrativa, execute `python manage.py createsuperuser` em um terminal seguro. Entre pela tela normal e abra **Minha conta → Administração**. Somente superusuários ativos com acesso à equipe podem consultar as listas de usuários, obras, propostas e recebimentos de todas as contas. Os registros comerciais não têm comandos de inclusão, edição ou exclusão nesse painel.
+
 ## Fluxo de trabalho
 
 1. Cadastre uma obra com cliente e valor original. Use valores como 12500,50 ou R$ 12.500,50. Com separador de milhar, inclua os centavos.
 2. Emita um adicional com escopo, prazo, materiais e mão de obra. Confira a visualização antes de compartilhar. Links de localhost só funcionam no mesmo dispositivo.
 3. Envie o link por um canal confiável. Quem tem o link vê a proposta e o saldo atualizado. A primeira resposta encerra a decisão. As formas de pagamento ficam restritas ao profissional. O nome é autodeclarado, sem verificação de identidade ou assinatura certificada. Use **Trocar link** para invalidar o endereço anterior. Evite registrar links em logs de acesso.
 4. Revise propostas recusadas ou pendentes. Cada revisão preserva o registro anterior e substitui a versão pendente. Só valores aprovados entram no contrato atualizado.
-5. Registre recebimentos parciais ou totais já realizados. Confira antes de confirmar, pois não há estorno automático nem integração bancária. Use a impressão para salvar PDF e o CSV para conciliação. O CSV inclui todas as situações da obra selecionada ou das obras ativas, independentemente da busca.
+5. Registre recebimentos parciais ou totais já realizados. Para corrigir um registro, abra **Anular lançamento**, informe o motivo e confirme. O sistema preserva o histórico e devolve o valor ao saldo. Registre o valor correto separadamente. Não há movimentação bancária. O motivo é interno. Para corrigir uma obra arquivada, primeiro reative-a. Use a impressão para salvar PDF e o CSV para conciliação. O CSV inclui todas as situações da obra selecionada ou das obras ativas, independentemente da busca.
 6. Arquive obras sem pendências. Elas continuam disponíveis no seletor.
 
 A versão anterior está em [docs/prototipo.html](docs/prototipo.html). Seus dados ficam no navegador e não são importados automaticamente. Para preservar registros locais anteriores, mantenha o arquivo e o endereço originais.
@@ -30,10 +36,10 @@ A versão anterior está em [docs/prototipo.html](docs/prototipo.html). Seus dad
 ## Organização
 
 - `config/` reúne as configurações comuns, de desenvolvimento e de produção. As rotas da aplicação ficam em `obras/urls.py`.
-- `obras/models.py` define obras, propostas e recebimentos. As regras de entrada ficam em `obras/forms.py`.
+- `obras/models.py` define obras, propostas e recebimentos. As regras de entrada ficam em `obras/forms.py`. A emissão de versões e a anulação de lançamentos ficam em `obras/services.py`.
 - `obras/views/` separa contas, obras, propostas e relatórios. O painel e o CSV compartilham a seleção de registros por usuário.
 - `templates/` contém as páginas e o formulário de decisão do cliente. Os estilos, scripts e ilustrações ficam em `static/`.
-- `obras/tests.py` cobre as regras do servidor. O cenário de ponta a ponta fica em `checks/browser.py`.
+- `obras/tests.py` e `obras/test_operations.py` cobrem as regras do servidor. O cenário de ponta a ponta fica em `checks/browser.py`.
 
 ## Testes
 
@@ -41,10 +47,11 @@ A versão anterior está em [docs/prototipo.html](docs/prototipo.html). Seus dad
 python manage.py test
 python -m pip install -r requirements/dev.txt
 python -m playwright install chromium
+python -m checks.upgrade
 python manage.py test obras checks.browser
 ```
 
-O último comando executa a suíte completa. O Django inicia um servidor temporário em uma porta livre e usa um banco de testes separado. Para usar um Chromium já instalado, configure a variável CHROMIUM com o caminho do executável.
+`checks.upgrade` cria um arquivo SQLite temporário, verifica a migração com dados da versão anterior e testa gravações simultâneas. O último comando executa a suíte de servidor e navegador. O Django inicia um servidor temporário em uma porta livre e usa um banco de testes separado. Para usar um Chromium já instalado, configure a variável CHROMIUM com o caminho do executável.
 
 ### Capturas do fluxo
 

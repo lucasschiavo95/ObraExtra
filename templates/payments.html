@@ -7,7 +7,17 @@
     <small>Valores registrados pelo prestador. Este link não processa pagamentos.</small>
 {% else %}
     {% for payment in x.payments.all %}
-        <p>{{ payment.created|date:"d/m/Y H:i" }} · {{ payment.method }} · {{ payment.value|br }}</p>
+        <div class="receipt">
+            <div class="line">
+                <div>{{ payment.method }}<small>{{ payment.created|date:"d/m/Y H:i" }}</small></div>
+                <b>{% if payment.voided_at %}<del>{{ payment.value|br }}</del> · Anulado{% else %}{{ payment.value|br }}{% endif %}</b>
+            </div>
+            {% if payment.voided_at %}
+                <small class="screen">Anulado em {{ payment.voided_at|date:"d/m/Y H:i" }} · {{ payment.void_reason }}</small>
+            {% elif not x.job.archived %}
+                <a class="screen" href="{% url 'void' x.id payment.id %}">Anular lançamento</a>
+            {% endif %}
+        </div>
     {% endfor %}
     {% if x.balance %}
         <form method="post" class="screen">

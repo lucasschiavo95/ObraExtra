@@ -7,6 +7,13 @@
         <small>PROPOSTA #{{ x.id }} · {{ x.created|date:"d/m/Y" }}</small>
         <span class="pill {{ x.label }}">{{ x.label }}</span>
     </div>
+    {% if x.issuer %}
+        <div class="issuer">
+            <small>PRESTADOR</small>
+            <strong>{{ x.issuer }}</strong>
+            {% if x.contact %}<small>{{ x.contact }}</small>{% endif %}
+        </div>
+    {% endif %}
     <h1>{{ x.title }}</h1>
     <p>{{ x.job }} · {{ x.job.client }}</p>
     <div>{{ x.description|linebreaksbr }}</div>

@@ -2,7 +2,7 @@ import re
 
 from django import forms
 
-from .models import Job, Payment, Proposal
+from .models import BusinessProfile, Job, Payment, Proposal
 
 
 class CurrencyField(forms.DecimalField):
@@ -76,4 +76,16 @@ class Decision(forms.Form):
     action = forms.ChoiceField(
         choices=[("Aprovado", "Aprovar"), ("Recusado", "Recusar")],
         widget=forms.HiddenInput,
+    )
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = BusinessProfile
+        fields = ["name", "contact"]
+
+
+class VoidForm(forms.Form):
+    reason = forms.CharField(
+        label="Por que o lançamento está incorreto?", max_length=240, strip=True
     )

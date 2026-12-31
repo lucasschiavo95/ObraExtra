@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="sheet">
+    <a href="{% url 'dashboard' %}">← Minhas obras</a>
+    <h1>Perfil profissional</h1>
+    <p>Estes dados aparecem nas novas propostas e revisões, inclusive no PDF. As propostas já emitidas permanecem iguais.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button>Salvar perfil</button>
+    </form>
+    <h2>Minha conta</h2>
+    <p>Usuário · {{ user.username }}</p>
+    <a href="{% url 'password' %}">Alterar senha</a>
+    {% if user.is_staff and user.is_superuser %}
+        <p><a href="{% url 'operations:index' %}">Administração →</a></p>
+    {% endif %}
+</section>
+{% endblock %}

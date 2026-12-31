@@ -19,29 +19,53 @@ def amount(label, minimum=0):
     )
 
 
+class BusinessProfile(models.Model):
+    owner = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="business"
+    )
+    name = models.CharField("Nome profissional ou empresa", max_length=100)
+    contact = models.CharField(
+        "Contato comercial (opcional)", max_length=120, blank=True
+    )
+
+
 class Job(models.Model):
-    owner = models.ForeignKey(User, on_delete=models.CASCADE)
+    class Meta:
+        verbose_name = "obra"
+        verbose_name_plural = "obras"
+
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, verbose_name="Profissional"
+    )
     name = models.CharField("Nome da obra", max_length=100)
     client = models.CharField("Cliente", max_length=100)
     base = amount("Contrato original (R$)")
-    archived = models.BooleanField(default=False)
+    archived = models.BooleanField("Arquivada", default=False)
 
     def __str__(self):
         return self.name
 
 
 class Proposal(models.Model):
-    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="extras")
+    class Meta:
+        verbose_name = "proposta"
+        verbose_name_plural = "propostas"
+
+    job = models.ForeignKey(
+        Job, on_delete=models.CASCADE, related_name="extras", verbose_name="Obra"
+    )
+    issuer = models.CharField("Prestador", max_length=100, blank=True)
+    contact = models.CharField("Contato comercial", max_length=120, blank=True)
     title = models.CharField("Serviço", max_length=120)
     description = models.TextField("Escopo, prazo e condições", max_length=2000)
     labor = amount("Mão de obra (R$)")
     materials = amount("Materiais (R$)")
-    created = models.DateTimeField(auto_now_add=True)
+    created = models.DateTimeField("Data de registro", auto_now_add=True)
     token = models.CharField(max_length=64, default=token, unique=True)
-    status = models.CharField(max_length=15, default="Pendente")
+    status = models.CharField("Situação", max_length=15, default="Pendente")
     signer = models.CharField(max_length=120, blank=True)
     note = models.TextField(blank=True)
-    decided = models.DateTimeField(null=True)
+    decided = models.DateTimeField("Decisão", null=True)
     previous = models.OneToOneField(
         "self", null=True, on_delete=models.PROTECT, related_name="revision"
     )
@@ -52,7 +76,9 @@ class Proposal(models.Model):
 
     @property
     def paid(self):
-        return sum(p.value for p in self.payments.all())
+        return sum(
+            (p.value for p in self.payments.all() if not p.voided_at), Decimal("0.00")
+        )
 
     @property
     def balance(self):
@@ -67,7 +93,10 @@ class Proposal(models.Model):
 
 class Payment(models.Model):
     proposal = models.ForeignKey(
-        Proposal, on_delete=models.CASCADE, related_name="payments"
+        Proposal,
+        on_delete=models.CASCADE,
+        related_name="payments",
+        verbose_name="Proposta",
     )
     value = amount("Valor recebido (R$)", "0.01")
     method = models.CharField(
@@ -77,5 +106,26 @@ class Payment(models.Model):
             (x, x) for x in ["Pix", "Dinheiro", "Cartão", "Transferência", "Outro"]
         ],
     )
-    created = models.DateTimeField(auto_now_add=True)
+    created = models.DateTimeField("Data de registro", auto_now_add=True)
     receipt = models.UUIDField(unique=True)
+    voided_at = models.DateTimeField("Anulado em", null=True, editable=False)
+    void_reason = models.CharField(
+        "Motivo da anulação", max_length=240, blank=True, editable=False
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(value__gt=0), name="positive_payment"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(voided_at__isnull=True, void_reason="")
+                    | (models.Q(voided_at__isnull=False) & ~models.Q(void_reason=""))
+                ),
+                name="payment_void_has_reason",
+            ),
+        ]
+        ordering = ["created", "pk"]
+        verbose_name = "recebimento"
+        verbose_name_plural = "recebimentos"

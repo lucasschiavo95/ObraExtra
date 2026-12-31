@@ -3,6 +3,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 INSTALLED_APPS = [
+    "django.contrib.admin.apps.SimpleAdminConfig",
     "obras",
     "django.contrib.auth",
     "django.contrib.contenttypes",

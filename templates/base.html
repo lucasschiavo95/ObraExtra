@@ -17,11 +17,18 @@
                         <rect width="36" height="36" rx="10" fill="#193e35" />
                         <path d="M7 26V14L18 7L29 14V26H22V18H14V26Z" fill="#d1f48b" />
                     </svg>ObraExtra</a>
-                {% if user.is_authenticated and not public %}<a href="{% url 'dashboard' %}">Minhas obras</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="plain">Sair</button></form>{% endif %}
+                {% if user.is_authenticated and not public %}
+                    <a class="my-jobs" href="{% url 'dashboard' %}">Minhas obras</a>
+                    <a href="{% url 'profile' %}">Minha conta</a>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="plain">Sair</button>
+                    </form>
+                {% endif %}
             </nav>
         </header>
         <main>
-            {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+            {% if not public %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
             {% block content %}{% endblock %}
         </main>
     </body>

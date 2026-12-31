@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load br %}
+{% block content %}
+<section class="sheet">
+    <a href="{% url 'detail' payment.proposal_id %}">← Voltar sem alterar</a>
+    <h1>Anular lançamento</h1>
+    <p>{{ payment.proposal.job }} · {{ payment.proposal.title }}</p>
+    <div class="cost">
+        <div class="line">{{ payment.method }} <b>{{ payment.value|br }}</b></div>
+        <p>{{ payment.created|date:"d/m/Y H:i" }}</p>
+    </div>
+    <p>O valor voltará ao saldo a receber. O lançamento ficará no histórico. Nenhum dinheiro será transferido ou devolvido.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <small>O motivo só aparece no histórico interno.</small>
+        <button class="danger" data-confirm="Anular o lançamento e reabrir o saldo?">Confirmar anulação</button>
+    </form>
+</section>
+{% endblock %}

@@ -551,3 +551,31 @@ summary {cursor:pointer;color:#52675e;margin-top:18px}
   .sheet form button {width:100%}
   #jobs {width:100%}
 }
+
+/* Conta e histórico financeiro */
+.issuer, .hint, .receipt {
+    padding: 14px 16px;
+    background: #f3f6f1;
+    border-radius: 12px;
+    margin: 12px 0;
+}
+
+.issuer strong {
+    display: block;
+    font-size: 18px;
+    margin: 3px 0;
+}
+
+.receipt .line { margin: 0; }
+.receipt .screen { display: inline-block; font-size: 13px; margin-top: 8px; }
+button.danger { background: #923e2c; }
+
+@media (max-width: 540px) {
+    nav .my-jobs { display: none; }
+    nav .brand { gap: 5px; }
+    nav .brand svg { width: 29px; }
+    nav { gap: 8px; }
+}
+@media print {
+    .receipt .screen { display: none !important; }
+}

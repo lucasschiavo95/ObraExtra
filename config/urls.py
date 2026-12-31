@@ -1,3 +1,8 @@
 from django.urls import include, path
 
-urlpatterns = [path("", include("obras.urls"))]
+from obras.admin import operations
+
+urlpatterns = [
+    path("admin/", operations.urls),
+    path("", include("obras.urls")),
+]
