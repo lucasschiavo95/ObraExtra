@@ -1,5 +1,6 @@
 from django import forms
-from .models import Job, Proposal, Payment
+
+from .models import Job, Payment, Proposal
 
 
 class BRForm(forms.ModelForm):
@@ -34,6 +35,16 @@ class ExtraForm(BRForm):
 
 
 class PaymentForm(BRForm):
+    def __init__(self, *args, proposal, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.proposal = proposal
+
+    def clean_value(self):
+        value = self.cleaned_data["value"]
+        if value > self.instance.proposal.balance:
+            raise forms.ValidationError("O valor ultrapassa o saldo.")
+        return value
+
     receipt = forms.UUIDField(widget=forms.HiddenInput)
 
     class Meta:

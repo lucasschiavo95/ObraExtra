@@ -1,6 +1,8 @@
 import uuid
-from django.test import TestCase, Client
+
 from django.contrib.auth.models import User
+from django.test import Client, TestCase
+
 from .models import Job, Proposal
 
 
@@ -97,3 +99,38 @@ class Workflow(TestCase):
     def test_csrf(self):
         browser = Client(enforce_csrf_checks=True)
         self.assertEqual(browser.post(self.link, self.decision).status_code, 403)
+
+    def test_invalid_ids(self):
+        for url in [
+            "/obra/0/",
+            "/relatorio/0/",
+            "/obra/0/novo/",
+            self.url + "revisar/0/",
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_report_scope(self):
+        other = Job.objects.create(
+            owner=self.owner, name="Loja", base=900, client="Marcelo"
+        )
+        self.client.post(f"/obra/{other.pk}/novo/", dict(self.data, title="Parede"))
+        self.assertNotContains(self.client.get(f"/relatorio/{self.job.pk}/"), "Parede")
+        self.assertContains(self.client.get("/relatorio/"), "Parede")
+        self.assertContains(self.client.get("/"), "1.900,00")
+        self.assertContains(self.client.get(self.url), "1.000,00")
+
+    def test_csv_escapes_formulas(self):
+        self.x.title = "=1+2"
+        self.x.save()
+        self.assertContains(self.client.get("/relatorio/"), "'=1+2")
+
+    def test_public_input_is_escaped(self):
+        self.guest.post(self.link, dict(self.decision, note="<b>texto</b>"))
+        self.assertContains(self.client.get(self.detail), "&lt;b&gt;texto&lt;/b&gt;")
+
+    def test_revision_cannot_replace_approved(self):
+        self.guest.post(self.link, self.decision)
+        response = self.client.post(self.url + f"revisar/{self.x.id}/", self.data)
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(Proposal.objects.count(), 1)

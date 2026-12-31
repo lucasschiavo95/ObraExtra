@@ -1,5 +1,7 @@
+import os
+import secrets
+import sys
 from pathlib import Path
-import os, secrets, sys
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 INSTALLED_APPS = [

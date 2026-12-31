@@ -1,8 +1,9 @@
-{% extends 'base.html' %}{% block content %}
-<section class="sheet"><a href="{% if job %}/obra/{{job.id}}/{% else %}/{% endif %}">← Voltar</a>
-<h1>{% if old %}Revisar proposta #{{old.id}}{% elif job %}Novo adicional{% else %}Nova obra{% endif %}</h1>
-{% if job %}<p>{{job}} · {{job.client}}</p>{% endif %}
-<form method="post">{% csrf_token %}{{form.as_p}}
-{% if job %}<h2 id="sum"></h2><p>Confira os valores antes de emitir. Cada revisão gera um novo link.</p>{% endif %}
-<button>{% if job %}Emitir proposta{% else %}Salvar obra{% endif %}</button></form></section>
+{% extends "base.html" %}
+{% block content %}
+    <section class="sheet"><a href="{% if job %}/obra/{{ job.id }}/{% else %}/{% endif %}">← Voltar</a>
+        <h1>{% if old %}Revisar proposta #{{ old.id }}{% elif job %}Novo adicional{% else %}Nova obra{% endif %}</h1>
+        {% if job %}<p>{{ job }} · {{ job.client }}</p>{% endif %}
+        <form method="post">{% csrf_token %}{{ form.as_p }}
+            {% if job %}<h2 id="sum"></h2><p>Confira os valores antes de emitir. Cada revisão gera um novo link.</p>{% endif %}
+            <button>{% if job %}Emitir proposta{% else %}Salvar obra{% endif %}</button></form></section>
 {% endblock %}

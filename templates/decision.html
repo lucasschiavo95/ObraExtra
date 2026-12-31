@@ -1,0 +1,10 @@
+{% if x.status == "Pendente" %}
+    <form method="post" class="screen">{% csrf_token %}{{ form.non_field_errors }}{{ form.action.errors }}{{ form.signer.as_field_group }}{{ form.note.as_field_group }}
+        <p>Ao aprovar, você concorda com o serviço e o valor descritos acima. Seu nome e a data serão registrados.</p>
+        <button name="action"
+                value="Aprovado"
+                data-confirm="Confirmar a aprovação desta proposta?">Aprovar proposta</button>
+        <button class="plain"
+                name="action"
+                value="Recusado"
+                data-confirm="Recusar esta proposta?">Recusar</button></form>{% endif %}

@@ -27,16 +27,24 @@ No Windows, ative com `.venv\Scripts\activate`. Abra http://127.0.0.1:8000/ e cl
 
 A versão anterior está em `prototipo.html`. Seus dados ficam no navegador e não são importados automaticamente. Para preservar registros locais anteriores, mantenha o arquivo e o endereço originais.
 
+## Organização
+
+- `config/` reúne as configurações e rotas.
+- `obras/models.py` define obras, propostas e recebimentos. As regras de entrada ficam em `obras/forms.py`.
+- `obras/views/` separa contas, obras, propostas e relatórios. O painel e o CSV compartilham a seleção de registros por usuário.
+- `templates/` contém as páginas e o formulário de decisão do cliente. Os estilos, scripts e ilustrações ficam em `static/`.
+- `obras/tests.py` cobre as regras do servidor. O cenário de ponta a ponta fica em `checks/browser.py`.
+
 ## Testes
 
 ```sh
 python manage.py test
 python -m pip install playwright
 python -m playwright install chromium
-python checks/browser.py
+python manage.py test obras checks.browser
 ```
 
-O último comando requer o servidor local na porta 8000 e cria dados de teste. Use um banco descartável. Para usar um Chromium já instalado, configure a variável CHROMIUM com o caminho do executável.
+O último comando executa a suíte completa. O Django inicia um servidor temporário em uma porta livre e usa um banco de testes separado. Para usar um Chromium já instalado, configure a variável CHROMIUM com o caminho do executável.
 
 ## Hospedagem
 
