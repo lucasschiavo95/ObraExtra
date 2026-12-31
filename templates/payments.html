@@ -1,0 +1,20 @@
+{% load br l10n %}
+<h2>{% if x.balance %}Recebimentos{% else %}Pagamento concluído{% endif %}</h2>
+<progress aria-label="Valor recebido" value="{{ x.paid|unlocalize }}" max="{{ x.total|unlocalize }}"></progress>
+<div class="line">Recebido <b>{{ x.paid|br }}</b></div>
+<div class="line">{% if public %}Saldo a pagar{% else %}Saldo a receber{% endif %} <b>{{ x.balance|br }}</b></div>
+{% if public %}
+    <small>Valores registrados pelo prestador. Este link não processa pagamentos.</small>
+{% else %}
+    {% for payment in x.payments.all %}
+        <p>{{ payment.created|date:"d/m/Y H:i" }} · {{ payment.method }} · {{ payment.value|br }}</p>
+    {% endfor %}
+    {% if x.balance %}
+        <form method="post" class="screen">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <small>Para uma parcela, substitua o saldo pelo valor que já recebeu.</small>
+            <button name="action" value="pay" data-confirm="Confirmar que o dinheiro já foi recebido?">Registrar recebimento</button>
+        </form>
+    {% endif %}
+{% endif %}

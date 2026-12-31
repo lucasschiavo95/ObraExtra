@@ -529,3 +529,25 @@ dialog::backdrop {
         padding: 0
     }
 }
+
+/* Propostas e recebimentos */
+.pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+.decision {border-left:4px solid #799e56; padding:12px 16px;background:#f4f7ef}
+.decision p {margin:6px 0 0}
+progress {width:100%;accent-color:#27855f;height:14px}
+summary {cursor:pointer;color:#52675e;margin-top:18px}
+.sheet form small + button {margin-top:16px}
+.sheet .cost h2 {border-top:1px solid #cedbce;padding-top:12px}
+#sum {padding:18px}
+.heading {margin-top:0}
+.heading h1 {margin-right:auto}
+#jobs {max-width:48%;text-overflow:ellipsis}
+@media(max-width:780px){
+  #jobs {order:3;max-width:100%;width:100%}
+}
+@media(max-width:520px){
+  .pair {grid-template-columns:1fr;gap:0}
+  .sheet {padding:17px}
+  .sheet form button {width:100%}
+  #jobs {width:100%}
+}

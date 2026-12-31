@@ -1,6 +1,19 @@
+import re
+
 from django import forms
 
 from .models import Job, Payment, Proposal
+
+
+class CurrencyField(forms.DecimalField):
+    def to_python(self, value):
+        if isinstance(value, str):
+            value = value.strip().removeprefix("R$").strip()
+            if re.fullmatch(r"[0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{1,2}", value):
+                value = value.replace(".", "")
+            if value and not re.fullmatch(r"[0-9]+(?:[.,][0-9]{1,2})?", value):
+                raise forms.ValidationError("Use um valor como 1.250,00 ou 1250.")
+        return super().to_python(value)
 
 
 class BRForm(forms.ModelForm):
@@ -18,12 +31,14 @@ class BRForm(forms.ModelForm):
 class JobForm(BRForm):
     class Meta:
         model = Job
+        field_classes = {"base": CurrencyField}
         fields = ["name", "client", "base"]
 
 
 class ExtraForm(BRForm):
     class Meta:
         model = Proposal
+        field_classes = {"labor": CurrencyField, "materials": CurrencyField}
         fields = ["title", "description", "labor", "materials"]
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
@@ -49,6 +64,7 @@ class PaymentForm(BRForm):
 
     class Meta:
         model = Payment
+        field_classes = {"value": CurrencyField}
         fields = ["value", "method", "receipt"]
 
 

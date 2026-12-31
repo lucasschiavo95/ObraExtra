@@ -1,5 +1,6 @@
 import os
 import uuid
+from pathlib import Path
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from playwright.sync_api import expect, sync_playwright
@@ -25,55 +26,93 @@ class BrowserWorkflow(StaticLiveServerTestCase):
                 page.get_by_text(txt, exact=True).first.click()
 
             def check(page):
-                self.assertTrue(page.evaluate("document.body.scrollWidth<=innerWidth"), page.url)
+                self.assertTrue(
+                    page.evaluate("document.body.scrollWidth<=innerWidth"), page.url
+                )
                 assert page.locator("h1").count()
 
+            def capture(page, name):
+                check(page)
+                if folder := os.getenv("SCREENSHOTS"):
+                    Path(folder).mkdir(parents=True, exist_ok=True)
+                    page.screenshot(
+                        path=Path(folder) / (name + ".png"),
+                        full_page=True,
+                        caret="hide",
+                        mask=[page.locator("#url")],
+                        mask_color="#dce9de",
+                    )
+
             t.goto(self.live_server_url + "/entrar/")
+            capture(t, "01-entrada")
             click(t, "Criar conta")
             name = uuid.uuid4().hex[:10]
             pw = uuid.uuid4().hex
             fill(t, name, pw, pw)
             click(t, "Criar conta")
             click(t, "Cadastrar obra →")
-            fill(t, "Residência Jardim", "Carla", "27500,50")
+            fill(t, "Residência Jardim", "Carla Mendes", "27.500,50")
+            capture(t, "02-obra")
             click(t, "Salvar obra")
             click(t, "＋ Novo adicional")
             fill(
                 t,
                 "Revestimento da suíte",
-                "Instalação em dois dias úteis",
+                "Assentamento de porcelanato na parede do box, incluindo argamassa e rejunte. Prazo de dois dias úteis após a aprovação.",
                 "500",
                 "850,25",
             )
+            expect(t.locator("#sum")).to_contain_text("1.350,25")
+            capture(t, "03-adicional")
             click(t, "Emitir proposta")
+            t.wait_for_selector("#url")
+            capture(t, "04-link")
             g.goto(t.locator("#url").input_value())
             check(g)
-            fill(g, "Carla", "De acordo")
+            fill(g, "Carla Mendes", "De acordo com o prazo.")
+            capture(g, "05-cliente")
             click(g, "Aprovar proposta")
             g.wait_for_selector(".Aprovado")
+            capture(g, "06-aprovacao")
             t.reload()
             fillval = t.locator("#id_value")
             fillval.fill("100,25")
             t.locator("#id_method").select_option("Pix")
+            capture(t, "07-parcela")
             click(t, "Registrar recebimento")
             expect(t.locator("body")).to_contain_text("1.250,00")
+            g.reload()
+            expect(g.locator("body")).to_contain_text("1.250,00")
+            capture(g, "08-saldo")
             assert len(t.pdf()) > 1000
             t.locator(".sheet a").first.click()
             t.wait_for_load_state("load")
+            capture(t, "09-painel")
             t.set_viewport_size({"width": 360, "height": 750})
             check(t)
             t.locator("#search").fill("teste")
             expect(t.locator("#empty")).to_be_visible()
+            click(t, "Limpar filtros")
+            expect(t.locator("#search")).to_have_value("")
             t.locator("#search").fill("suite")
             expect(t.locator(".item")).to_be_visible()
             t.locator("#filter").select_option(label="Pendente")
             expect(t.locator("#empty")).to_be_visible()
             t.locator("#filter").select_option(label="Aprovado")
             expect(t.locator(".item")).to_be_visible()
+            t.locator(".item").click()
+            t.locator("#id_value").fill("R$ 1.250,00")
+            t.locator("#id_method").select_option("Transferência")
+            click(t, "Registrar recebimento")
+            expect(t.locator(".Recebido")).to_be_visible()
+            g.reload()
+            expect(g.locator("body")).to_contain_text("Pagamento concluído")
+            capture(g, "10-quitacao")
             click(t, "Sair")
             fill(t, name, pw)
             click(t, "Entrar")
             t.wait_for_selector(".item")
             check(t)
+            capture(t, "11-celular")
             self.assertEqual(errors, [])
             b.close()

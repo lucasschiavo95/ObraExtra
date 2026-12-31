@@ -134,3 +134,29 @@ class Workflow(TestCase):
         response = self.client.post(self.url + f"revisar/{self.x.id}/", self.data)
         self.assertEqual(response.status_code, 404)
         self.assertEqual(Proposal.objects.count(), 1)
+
+    def test_currency_formats(self):
+        from decimal import Decimal
+
+        from .forms import JobForm
+
+        for value in ("1.250,50", "R$ 1.250,50", "1250,50", "1250.50"):
+            form = JobForm(dict(name="Casa", client="Carla", base=value))
+            self.assertTrue(form.is_valid(), form.errors)
+            self.assertEqual(form.cleaned_data["base"], Decimal("1250.50"))
+        for value in ("12.50,50", "1.250", "-50", "4e3"):
+            self.assertFalse(
+                JobForm(dict(name="Casa", client="Carla", base=value)).is_valid()
+            )
+
+    def test_client_balance_excludes_payment_method(self):
+        self.guest.post(self.link, self.decision)
+        self.client.post(
+            self.detail,
+            dict(action="pay", value="10,50", method="Pix", receipt=uuid.uuid4()),
+        )
+        response = self.guest.get(self.link)
+        self.assertContains(response, "20,00")
+        self.assertNotContains(response, "Pix")
+        self.assertNotContains(response, "Registrar recebimento")
+        self.assertNotContains(response, "Trocar link")

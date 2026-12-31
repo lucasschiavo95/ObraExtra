@@ -29,7 +29,12 @@ el('search')?.addEventListener('input', filter);
 el('filter')?.addEventListener('change', filter);
 if (el('sum')) {
   function update() {
-    const value = id => Number(el(id).value.replace(',','.'));
+    const value = id => {
+      let text = el(id).value.trim().replace(/^R\$\s*/, '');
+      if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(text)) text = text.replaceAll('.', '');
+      if (!text) return 0;
+      return /^\d+([.,]\d{1,2})?$/.test(text) ? Number(text.replace(',', '.')) : NaN;
+    };
     const total = value('id_labor') + value('id_materials');
     el('sum').textContent = Number.isFinite(total) ? 'Total ' +
       total.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : 'Confira os valores';
@@ -37,3 +42,9 @@ if (el('sum')) {
   document.addEventListener('input',update);
   update();
 }
+el('reset')?.addEventListener('click', () => {
+  el('search').value = '';
+  el('filter').value = '';
+  filter();
+  el('search').focus();
+});

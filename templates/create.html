@@ -1,9 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
-    <section class="sheet"><a href="{% if job %}/obra/{{ job.id }}/{% else %}/{% endif %}">← Voltar</a>
-        <h1>{% if old %}Revisar proposta #{{ old.id }}{% elif job %}Novo adicional{% else %}Nova obra{% endif %}</h1>
-        {% if job %}<p>{{ job }} · {{ job.client }}</p>{% endif %}
-        <form method="post">{% csrf_token %}{{ form.as_p }}
-            {% if job %}<h2 id="sum"></h2><p>Confira os valores antes de emitir. Cada revisão gera um novo link.</p>{% endif %}
-            <button>{% if job %}Emitir proposta{% else %}Salvar obra{% endif %}</button></form></section>
+<section class="sheet">
+    <a href="{% if old %}{% url 'detail' old.id %}{% elif job %}{% url 'job' job.id %}{% else %}/{% endif %}">← Voltar</a>
+    <h1>{% if old %}Revisar proposta #{{ old.id }}{% elif job %}Novo adicional{% else %}Nova obra{% endif %}</h1>
+    {% if job %}<p>{{ job }} · {{ job.client }}</p>{% endif %}
+    {% if old.note %}<div class="decision">Observação do cliente<br>{{ old.note }}</div>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% if job %}
+            {{ form.title.as_field_group }}
+            {{ form.description.as_field_group }}
+            <div class="pair">
+                <div>{{ form.labor.as_field_group }}</div>
+                <div>{{ form.materials.as_field_group }}</div>
+            </div>
+            <h2 class="cost" aria-live="polite" id="sum"></h2>
+            <p>Confira os valores antes de emitir. Cada revisão gera um novo link.</p>
+        {% else %}
+            {{ form.name.as_field_group }}
+            {{ form.client.as_field_group }}
+            {{ form.base.as_field_group }}
+            <p>Informe o valor combinado antes dos serviços adicionais.</p>
+        {% endif %}
+        <button>{% if job %}Emitir proposta{% else %}Salvar obra{% endif %}</button>
+    </form>
+</section>
 {% endblock %}

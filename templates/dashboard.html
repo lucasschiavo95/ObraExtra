@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 {% load br %}
 {% block content %}
-    <p>Conta de {{ user.username }}</p>
-    <div class="line">
+
+    <div class="line heading">
         <h1>Visão geral</h1>
-        <a class="button" href="/nova/">＋ Nova obra</a>
-    </div>
     <label for="jobs" class="sr">Selecionar obra</label>
     <select id="jobs">
         <option value="/">Todas as obras ativas</option>
@@ -15,6 +13,8 @@
             </option>
         {% endfor %}
     </select>
+        <a class="button" href="/nova/">＋ Nova obra</a>
+    </div>
     {% if jobs %}
         <section class="banner">
             <small>VALOR ATUALIZADO DOS CONTRATOS</small>
@@ -52,11 +52,11 @@
                             <small>#{{ x.id }} · {{ x.job }} · {{ x.job.client }} · {{ x.created|date:"d/m/Y" }}</small>
                         </div>
                         <span class="pill {{ x.label }}">{{ x.label }}</span>
-                        <b>{{ x.total|br }}</b>
+                        <b>{{ x.total|br }}{% if x.label == "Aprovado" and x.paid %}<small>Faltam {{ x.balance|br }}</small>{% endif %}</b>
                         <span>›</span>
                     </a>
                 {% endfor %}
-                <p id="empty" hidden>Nenhum resultado para este filtro.</p>
+                <p id="empty" hidden>Nenhum resultado. <button type="button" id="reset" class="plain">Limpar filtros</button></p>
             {% else %}<p>Nenhum adicional registrado. Crie uma proposta para enviar ao cliente.</p>{% endif %}
         </section>
         <footer><a href="/relatorio/{% if job %}{{ job.id }}/{% endif %}">↓ Exportar todos os adicionais em CSV</a>
