@@ -1,9 +1,7 @@
 import os
-import secrets
-import sys
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 INSTALLED_APPS = [
     "obras",
     "django.contrib.auth",
@@ -75,27 +73,14 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-DEBUG = os.getenv("DEBUG", "0") == "1"
-SECRET_KEY = (
-    secrets.token_urlsafe(50)
-    if DEBUG or "test" in sys.argv
-    else os.environ["SECRET_KEY"]
-)
-ALLOWED_HOSTS = os.getenv("HOSTS", "localhost,127.0.0.1,testserver").split(",")
 LANGUAGE_CODE = "pt-br"
 TIME_ZONE = "America/Sao_Paulo"
 USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-WHITENOISE_USE_FINDERS = DEBUG
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-LOGIN_URL = "/entrar/"
-LOGIN_REDIRECT_URL = "/"
-LOGOUT_REDIRECT_URL = "/entrar/"
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "dashboard"
+LOGOUT_REDIRECT_URL = "login"
 SECURE_REFERRER_POLICY = "same-origin"
-SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
-if not DEBUG:
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SECURE_SSL_REDIRECT = True
-    SECURE_HSTS_SECONDS = 3600

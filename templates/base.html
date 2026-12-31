@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
     <head>
@@ -5,18 +6,18 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex,nofollow">
         <title>ObraExtra • Gestão de obras</title>
-        <link rel="stylesheet" href="/static/style.css">
-        <script defer src="/static/app.js"></script>
+        <link rel="stylesheet" href="{% static 'style.css' %}">
+        <script defer src="{% static 'app.js' %}"></script>
     </head>
     <body>
         <header>
             <nav>
-                <a class="brand" href="/">
+                <a class="brand" href="{% url 'dashboard' %}">
                     <svg width="36" height="36" viewBox="0 0 36 36">
                         <rect width="36" height="36" rx="10" fill="#193e35" />
                         <path d="M7 26V14L18 7L29 14V26H22V18H14V26Z" fill="#d1f48b" />
                     </svg>ObraExtra</a>
-                {% if user.is_authenticated and not public %}<a href="/">Minhas obras</a><form method="post" action="/sair/">{% csrf_token %}<button class="plain">Sair</button></form>{% endif %}
+                {% if user.is_authenticated and not public %}<a href="{% url 'dashboard' %}">Minhas obras</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="plain">Sair</button></form>{% endif %}
             </nav>
         </header>
         <main>

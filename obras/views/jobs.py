@@ -34,4 +34,4 @@ def archive(request, pk):
         return redirect("job", pk)
     job.archived = not job.archived
     job.save()
-    return redirect("/")
+    return redirect("dashboard")

@@ -6,14 +6,14 @@
         <h1>Visão geral</h1>
     <label for="jobs" class="sr">Selecionar obra</label>
     <select id="jobs">
-        <option value="/">Todas as obras ativas</option>
+        <option value="{% url 'dashboard' %}">Todas as obras ativas</option>
         {% for j in jobs %}
             <option value="{% url 'job' j.id %}" {% if job == j %}selected{% endif %}>
                 {% if j.archived %}Arquivada · {% endif %}{{ j.name }} · {{ j.client }}
             </option>
         {% endfor %}
     </select>
-        <a class="button" href="/nova/">＋ Nova obra</a>
+        <a class="button" href="{% url 'new_job' %}">＋ Nova obra</a>
     </div>
     {% if jobs %}
         <section class="banner">
@@ -29,7 +29,7 @@
         <section class="panel">
             <div class="line">
                 <h2>Serviços adicionais</h2>
-            {% if job and not job.archived %}<a class="button" href="/obra/{{ job.id }}/novo/">＋ Novo adicional</a>{% elif not job %}<button id="choose">＋ Novo adicional</button>{% endif %}</div>
+            {% if job and not job.archived %}<a class="button" href="{% url 'new_extra' job.id %}">＋ Novo adicional</a>{% elif not job %}<button id="choose">＋ Novo adicional</button>{% endif %}</div>
             {% if rows %}
                 <div class="line">
                     <input type="search"
@@ -59,8 +59,8 @@
                 <p id="empty" hidden>Nenhum resultado. <button type="button" id="reset" class="plain">Limpar filtros</button></p>
             {% else %}<p>Nenhum adicional registrado. Crie uma proposta para enviar ao cliente.</p>{% endif %}
         </section>
-        <footer><a href="/relatorio/{% if job %}{{ job.id }}/{% endif %}">↓ Exportar todos os adicionais em CSV</a>
-        {% if job %}<form method="post" action="/obra/{{ job.id }}/arquivo/">{% csrf_token %}<button class="plain">{% if job.archived %}Reativar{% else %}Arquivar{% endif %} obra</button></form>{% endif %}</footer>
-        <dialog><form method="dialog"><button class="plain">Fechar</button></form><h2>Selecione a obra</h2>{% for j in jobs %}{% if not j.archived %}<a class="pick" href="/obra/{{ j.id }}/novo/">{{ j }} · {{ j.client }} →</a>{% endif %}{% endfor %}<a class="button" href="/nova/">＋ Nova obra</a></dialog>
-    {% else %}<section class="cover"><h1>Cadastre sua primeira obra</h1><p>Informe o cliente e o valor do contrato para começar.</p><a class="button" href="/nova/">Cadastrar obra →</a></section>{% endif %}
+        <footer><a href="{% if job %}{% url 'job_report' job.id %}{% else %}{% url 'report' %}{% endif %}">↓ Exportar todos os adicionais em CSV</a>
+        {% if job %}<form method="post" action="{% url 'archive' job.id %}">{% csrf_token %}<button class="plain">{% if job.archived %}Reativar{% else %}Arquivar{% endif %} obra</button></form>{% endif %}</footer>
+        <dialog><form method="dialog"><button class="plain">Fechar</button></form><h2>Selecione a obra</h2>{% for j in jobs %}{% if not j.archived %}<a class="pick" href="{% url 'new_extra' j.id %}">{{ j }} · {{ j.client }} →</a>{% endif %}{% endfor %}<a class="button" href="{% url 'new_job' %}">＋ Nova obra</a></dialog>
+    {% else %}<section class="cover"><h1>Cadastre sua primeira obra</h1><p>Informe o cliente e o valor do contrato para começar.</p><a class="button" href="{% url 'new_job' %}">Cadastrar obra →</a></section>{% endif %}
 {% endblock %}

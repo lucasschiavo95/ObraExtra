@@ -7,7 +7,7 @@ from django.shortcuts import redirect, render
 
 def auth(request, signup=False):
     if request.user.is_authenticated:
-        return redirect("/")
+        return redirect("dashboard")
     key = "attempts:" + request.META.get("REMOTE_ADDR", "")
     if request.method == "POST":
         cache.add(key, 0, 300)
@@ -17,5 +17,5 @@ def auth(request, signup=False):
     form = UserCreationForm(data) if signup else AuthenticationForm(request, data)
     if form.is_valid():
         login(request, form.save() if signup else form.get_user())
-        return redirect("/")
+        return redirect("dashboard")
     return render(request, "auth.html", {"form": form, "signup": signup})

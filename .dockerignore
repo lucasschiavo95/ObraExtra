@@ -1,8 +1,0 @@
-.git
-.env*
-*.sqlite3*
-**/__pycache__
-.venv
-staticfiles
-checks
-prototipo.html

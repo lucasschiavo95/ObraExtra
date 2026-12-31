@@ -9,7 +9,7 @@
     </footer>
     {% if not x.revision and not x.job.archived %}
         {% if x.status == "Pendente" or x.status == "Recusado" %}
-            <a href="/obra/{{ x.job_id }}/revisar/{{ x.id }}/">Revisar proposta</a>
+            <a href="{% url 'revise' x.job_id x.id %}">Revisar proposta</a>
         {% endif %}
     {% endif %}
     <details>

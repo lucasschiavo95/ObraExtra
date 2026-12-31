@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="sheet">
-    <a href="{% if old %}{% url 'detail' old.id %}{% elif job %}{% url 'job' job.id %}{% else %}/{% endif %}">← Voltar</a>
+    <a href="{% if old %}{% url 'detail' old.id %}{% elif job %}{% url 'job' job.id %}{% else %}{% url 'dashboard' %}{% endif %}">← Voltar</a>
     <h1>{% if old %}Revisar proposta #{{ old.id }}{% elif job %}Novo adicional{% else %}Nova obra{% endif %}</h1>
     {% if job %}<p>{{ job }} · {{ job.client }}</p>{% endif %}
     {% if old.note %}<div class="decision">Observação do cliente<br>{{ old.note }}</div>{% endif %}

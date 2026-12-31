@@ -15,7 +15,7 @@
             {% if signup %}<h1>Crie sua conta</h1><p>Escolha um usuário e uma senha para começar.</p>{% else %}<h1>Boas-vindas</h1><p>Entre para acompanhar suas obras.</p>{% endif %}
             {{ form.as_p }}
             <button>{% if signup %}Criar conta{% else %}Entrar{% endif %}</button>
-            {% if signup %}<p>Já tem uma conta? <a href="/entrar/">Entrar</a></p>{% else %}<p>Primeiro acesso? <a href="/cadastro/">Criar conta</a></p>{% endif %}
+            {% if signup %}<p>Já tem uma conta? <a href="{% url 'login' %}">Entrar</a></p>{% else %}<p>Primeiro acesso? <a href="{% url 'signup' %}">Criar conta</a></p>{% endif %}
         </form>
     </div>
 {% endblock %}
