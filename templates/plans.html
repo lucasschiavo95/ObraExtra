@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load br %}
+{% block content %}
+<section class="sheet">
+    <a href="/">← Minhas obras</a>
+    <h1>Minha assinatura</h1>
+    <p>Plano atual · <b>{% if account.active %}Profissional{% else %}Essencial{% endif %}</b></p>
+    <p>Obras ativas · {{ count }} {% if not account.active %}de {{ limit }}{% endif %}</p>
+    {% if account.active %}
+        <p>{% if account.ending %}Acesso até{% else %}Fim do período atual{% endif %} {{ account.valid_until|date:"d/m/Y" }}</p>
+    {% endif %}
+    <div class="cost">
+        <h2>Profissional · {{ price|br }}/mês</h2>
+        <p>Obras ativas ilimitadas. A mensalidade se renova automaticamente até o cancelamento. Suas obras e propostas permanecem acessíveis ao voltar ao plano gratuito.</p>
+    </div>
+    {% if enabled %}
+        <form method="post" action="{% url 'checkout' %}">{% csrf_token %}
+            {% if account.remote_id %}
+                <button name="portal" value="1">Gerenciar assinatura na Stripe</button>
+            {% else %}
+                <button>Assinar por {{ price|br }}/mês</button>
+            {% endif %}
+        </form>
+        {% if account.customer %}<p><a href="?retorno=1">Atualizar situação</a></p>{% endif %}
+    {% else %}
+        <p>Assinaturas ainda indisponíveis. O plano Essencial é gratuito para até {{ limit }} obras ativas. Arquive as concluídas para liberar vagas.</p>
+    {% endif %}
+</section>
+{% endblock %}

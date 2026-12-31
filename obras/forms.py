@@ -2,7 +2,9 @@ import re
 
 from django import forms
 
+from .media import PhotosField, normalize
 from .models import BusinessProfile, Job, Payment, Proposal
+from .pix import clean_key, normalized_text
 
 
 class CurrencyField(forms.DecimalField):
@@ -36,6 +38,15 @@ class JobForm(BRForm):
 
 
 class ExtraForm(BRForm):
+    photos = PhotosField(
+        label="Fotos do serviço (opcional)",
+        required=False,
+        help_text="Até quatro imagens JPEG, PNG ou WebP de 5 MB cada. Visíveis para quem receber o link.",
+    )
+    drop_photos = forms.BooleanField(
+        label="Remover as fotos anteriores", required=False
+    )
+
     class Meta:
         model = Proposal
         field_classes = {"labor": CurrencyField, "materials": CurrencyField}
@@ -80,9 +91,33 @@ class Decision(forms.Form):
 
 
 class ProfileForm(forms.ModelForm):
+    logo = forms.FileField(
+        label="Logotipo (opcional)",
+        required=False,
+        help_text="JPEG, PNG ou WebP, até 5 MB.",
+    )
+    remove_logo = forms.BooleanField(label="Remover logotipo", required=False)
+
+    def clean_logo(self):
+        file = self.cleaned_data.get("logo")
+        return normalize(file, logo=True) if file else None
+
+    def clean_pix_key(self):
+        return clean_key(self.cleaned_data["pix_key"])
+
+    def clean(self):
+        data = super().clean()
+        if data.get("pix_key"):
+            for key in ("name", "pix_city"):
+                if not normalized_text(data.get(key, ""), 15):
+                    self.add_error(
+                        key, "Informe um texto com letras ou números para o Pix."
+                    )
+        return data
+
     class Meta:
         model = BusinessProfile
-        fields = ["name", "contact"]
+        fields = ["name", "contact", "pix_key", "pix_city"]
 
 
 class VoidForm(forms.Form):

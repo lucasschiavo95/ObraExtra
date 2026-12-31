@@ -3,10 +3,10 @@
 from django.db import transaction
 from django.utils import timezone
 
-from .models import BusinessProfile, Payment
+from .models import BusinessProfile, Payment, ProposalImage
 
 
-def issue_proposal(proposal, job, previous=None):
+def issue_proposal(proposal, job, previous=None, *, photos=(), drop_photos=False):
     """Executada na transação que valida a obra e a versão anterior."""
     proposal.job = job
     proposal.previous = previous
@@ -14,11 +14,24 @@ def issue_proposal(proposal, job, previous=None):
     if profile:
         proposal.issuer = profile.name
         proposal.contact = profile.contact
+        proposal.pix_key = profile.pix_key
+        proposal.pix_city = profile.pix_city
     if previous and previous.status == "Pendente":
         previous.status = "Substituído"
         previous.decided = timezone.now()
         previous.save(update_fields=["status", "decided"])
     proposal.save()
+    if previous and not photos and not drop_photos:
+        photos = previous.images.filter(position__gt=0).values_list("data", flat=True)
+    assets = [
+        ProposalImage(proposal=proposal, position=i, data=data)
+        for i, data in enumerate(photos, 1)
+    ]
+    if profile and profile.logo_data:
+        assets.append(
+            ProposalImage(proposal=proposal, position=0, data=profile.logo_data)
+        )
+    ProposalImage.objects.bulk_create(assets)
     return proposal
 
 

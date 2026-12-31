@@ -20,6 +20,10 @@ def amount(label, minimum=0):
 
 
 class BusinessProfile(models.Model):
+    logo_data = models.BinaryField(null=True)
+    pix_key = models.CharField("Chave Pix", max_length=77, blank=True)
+    pix_city = models.CharField("Cidade do recebedor", max_length=40, blank=True)
+
     owner = models.OneToOneField(
         User, on_delete=models.CASCADE, related_name="business"
     )
@@ -47,6 +51,9 @@ class Job(models.Model):
 
 
 class Proposal(models.Model):
+    pix_key = models.CharField("Chave Pix", max_length=77, blank=True)
+    pix_city = models.CharField("Cidade do recebedor", max_length=40, blank=True)
+
     class Meta:
         verbose_name = "proposta"
         verbose_name_plural = "propostas"
@@ -129,3 +136,40 @@ class Payment(models.Model):
         ordering = ["created", "pk"]
         verbose_name = "recebimento"
         verbose_name_plural = "recebimentos"
+
+
+class ProposalImage(models.Model):
+    proposal = models.ForeignKey(
+        Proposal, related_name="images", on_delete=models.CASCADE
+    )
+    position = models.PositiveSmallIntegerField()
+    data = models.BinaryField()
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["proposal", "position"], name="one_image_per_position"
+            )
+        ]
+
+
+class Subscription(models.Model):
+    owner = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="subscription"
+    )
+    customer = models.CharField(max_length=100, unique=True, null=True)
+    remote_id = models.CharField(max_length=100, blank=True)
+    status = models.CharField(max_length=32, default="free")
+    valid_until = models.DateTimeField(null=True)
+    ending = models.BooleanField(default=False)
+
+    @property
+    def active(self):
+        from django.utils import timezone
+
+        return bool(
+            self.status in ("active", "trialing")
+            and self.valid_until
+            and self.valid_until > timezone.now()
+        )

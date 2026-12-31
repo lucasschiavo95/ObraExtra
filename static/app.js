@@ -2,16 +2,20 @@ const el = id => document.getElementById(id);
 el('jobs')?.addEventListener('change', e => location.assign(e.target.value));
 el('choose')?.addEventListener('click', () => document.querySelector('dialog').showModal());
 el('print')?.addEventListener('click', () => window.print());
-el('copy')?.addEventListener('click', async e => {
-  const button = e.target;
-  try {
-    await navigator.clipboard.writeText(el('url').value);
-    button.textContent = 'Copiado!';
-  } catch {
-    el('url').select();
-    button.textContent = 'Copie o texto selecionado';
-  }
-});
+function copyField(id, field) {
+  el(id)?.addEventListener('click', async e => {
+    const button = e.target;
+    try {
+      await navigator.clipboard.writeText(el(field).value);
+      button.textContent = 'Copiado!';
+    } catch {
+      el(field).select();
+      button.textContent = 'Copie o texto selecionado';
+    }
+  });
+}
+copyField('copy', 'url');
+copyField('copy-pix', 'pix');
 document.addEventListener('submit', e => {
   const prompt = e.submitter?.dataset.confirm;
   if (prompt && !confirm(prompt)) e.preventDefault();

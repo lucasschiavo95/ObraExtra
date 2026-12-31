@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="sheet">
+    <h1>{{ title }}</h1>
+    {% if request_email %}<p>Informe o endereço cadastrado. O link vale por uma hora.</p>{% endif %}
+    {% if confirming and not validlink %}
+        <p>O link expirou ou já foi utilizado. <a href="{% url 'password_reset' %}">Pedir novo link</a></p>
+    {% elif form %}
+        <form method="post">{% csrf_token %}{{ form.as_p }}<button>{{ button }}</button></form>
+    {% else %}
+        <p>{{ notice }}</p>
+    {% endif %}
+    <p>{% if user.is_authenticated %}<a href="{% url 'profile' %}">Minha conta</a>{% else %}<a href="{% url 'login' %}">Voltar para o login</a>{% endif %}</p>
+</section>
+{% endblock %}

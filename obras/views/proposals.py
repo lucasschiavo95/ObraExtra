@@ -1,32 +1,18 @@
 import uuid
-from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
 
 from ..forms import Decision, ExtraForm, PaymentForm
 from ..models import Job, Proposal, token
+from ..pix import pix_context
 from ..services import issue_proposal
-
-
-def atomic_post(view):
-    """O SQLite usa IMMEDIATE. Reserve a escrita apenas para o POST, antes de validar o estado."""
-    write = transaction.atomic(view)
-
-    @wraps(view)
-    @require_http_methods(["GET", "HEAD", "POST"])
-    def dispatch(request, *args, **kwargs):
-        handler = write if request.method == "POST" else view
-        return handler(request, *args, **kwargs)
-
-    return dispatch
+from .decorators import atomic_post
 
 
 def get_proposal(**filters):
@@ -50,10 +36,18 @@ def create(request, job_id, previous=None):
         )
         initial = {k: getattr(old, k) for k in ExtraForm.Meta.fields}
     form = ExtraForm(
-        request.POST if request.method == "POST" else None, initial=initial
+        request.POST if request.method == "POST" else None,
+        request.FILES,
+        initial=initial,
     )
     if form.is_valid():
-        proposal = issue_proposal(form.save(commit=False), job, old)
+        proposal = issue_proposal(
+            form.save(commit=False),
+            job,
+            old,
+            photos=form.cleaned_data["photos"],
+            drop_photos=form.cleaned_data["drop_photos"],
+        )
         return redirect("detail", proposal.pk)
     return TemplateResponse(request, "create.html", dict(form=form, job=job, old=old))
 
@@ -102,7 +96,9 @@ def detail(request, pk):
         )
     link = request.build_absolute_uri(reverse("public", args=[proposal.token]))
     return TemplateResponse(
-        request, "proposal.html", dict(x=proposal, link=link, form=form)
+        request,
+        "proposal.html",
+        dict(x=proposal, link=link, form=form, images=proposal.images.only("position")),
     )
 
 
@@ -119,5 +115,13 @@ def public(request, code):
         proposal.save(update_fields=["status", "signer", "note", "decided"])
         return redirect("public", code)
     return TemplateResponse(
-        request, "proposal.html", dict(x=proposal, form=form, public=True)
+        request,
+        "proposal.html",
+        dict(
+            x=proposal,
+            form=form,
+            public=True,
+            images=proposal.images.only("position"),
+            **pix_context(proposal),
+        ),
     )

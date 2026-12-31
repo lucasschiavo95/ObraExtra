@@ -579,3 +579,15 @@ button.danger { background: #923e2c; }
 @media print {
     .receipt .screen { display: none !important; }
 }
+
+.business-logo { display:block; max-width:190px; max-height:90px; margin:18px 0; }
+.gallery { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.gallery img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; }
+.gallery a { margin-top:16px; }
+input[type=checkbox] { width:auto; display:inline; }
+input[type=file] { font-size:14px; padding:10px; }
+input::file-selector-button { cursor:pointer; border:0; background:#e5efdf; padding:9px; border-radius:8px; }
+.pix { margin-top:24px; padding:16px; text-align:center; border:1px solid #d7e5dc; border-radius:16px; }
+.pix img { width:min(240px,100%); }
+.pix button, .sheet form > button { margin-top:14px; }
+@media print { .gallery img { aspect-ratio:auto; object-fit:contain; max-height:220px; } }

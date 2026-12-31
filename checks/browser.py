@@ -48,7 +48,7 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             click(t, "Criar conta")
             name = uuid.uuid4().hex[:10]
             pw = uuid.uuid4().hex
-            fill(t, name, pw, pw)
+            fill(t, name, "conta@example.org", pw, pw)
             click(t, "Criar conta")
             click(t, "Minha conta")
             fill(t, "Jardim Reformas", "contato@example.org")
@@ -133,4 +133,99 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             check(t)
             capture(t, "11-celular")
             self.assertEqual(errors, [])
+            b.close()
+
+    def test_commercial_flow(self):
+        import re
+
+        from django.core import mail
+        from django.core.cache import cache
+
+        cache.clear()
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            t = b.new_page()
+            g = b.new_page(viewport={"width": 375, "height": 810})
+            t.set_default_timeout(5000)
+            g.set_default_timeout(5000)
+            g.on("dialog", lambda dialog: dialog.accept())
+            t.goto(self.live_server_url)
+            for width in [1440, 960, 820, 780, 375, 320]:
+                t.set_viewport_size({"width": width, "height": 900})
+                self.assertTrue(
+                    t.evaluate("document.body.scrollWidth <= innerWidth"), width
+                )
+            t.set_viewport_size({"width": 1280, "height": 800})
+            logo = t.locator(".brand svg").screenshot()
+            sample = t.locator(".scene img").screenshot()
+            t.get_by_text("Começar grátis", exact=False).click()
+            username = "estudio" + uuid.uuid4().hex[:8]
+            password = uuid.uuid4().hex
+            t.locator("#id_username").fill(username)
+            t.locator("#id_email").fill("estudio@example.org")
+            t.locator("#id_password1").fill(password)
+            t.locator("#id_password2").fill(password)
+            t.get_by_role("button", name="Criar conta").click()
+            t.get_by_text("Minha conta").click()
+            t.locator("#id_name").fill("Jardim Reformas")
+            t.locator("#id_pix_city").fill("Curitiba")
+            t.locator("#id_pix_key").fill("teste@example.org")
+            t.locator("#id_logo").set_input_files(
+                {"name": "logo.png", "mimeType": "image/png", "buffer": logo}
+            )
+            t.get_by_text("Salvar perfil").click()
+            t.locator(".business-logo").evaluate("img=>img.decode()")
+            t.get_by_text("Minha assinatura").click()
+            expect(t.locator("h1")).to_have_text("Minha assinatura")
+            t.locator(".brand").click()
+            t.get_by_text("Cadastrar obra →").click()
+            for field, value in [
+                ("name", "Sobrado"),
+                ("client", "Maria"),
+                ("base", "12000"),
+            ]:
+                t.locator("#id_" + field).fill(value)
+            t.get_by_text("Salvar obra").click()
+            t.get_by_text("＋ Novo adicional").click()
+            for field, value in [
+                ("title", "Fachada"),
+                ("description", "Pintura externa"),
+                ("labor", "450"),
+                ("materials", "230"),
+            ]:
+                t.locator("#id_" + field).fill(value)
+            t.locator("#id_photos").set_input_files(
+                {"name": "exemplo.png", "mimeType": "image/png", "buffer": sample}
+            )
+            t.get_by_text("Emitir proposta").click()
+            g.goto(t.locator("#url").input_value())
+            for selector in [".gallery img", ".business-logo"]:
+                g.locator(selector).evaluate("img=>img.decode()")
+            expect(g.locator("#pix")).to_have_count(0)
+            g.locator("#id_signer").fill("Maria")
+            g.get_by_text("Aprovar proposta").click()
+            g.locator(".pix img").evaluate("img=>img.decode()")
+            self.assertIn("5406680.00", g.locator("#pix").input_value())
+            self.assertTrue(g.evaluate("document.body.scrollWidth<=innerWidth"))
+            if folder := os.getenv("SCREENSHOTS"):
+                Path(folder).mkdir(exist_ok=True, parents=True)
+                g.screenshot(path=Path(folder) / "12-pix.png", full_page=True)
+            t.get_by_text("Sair", exact=True).click()
+            t.get_by_text("Esqueci minha senha").click()
+            t.locator("#id_email").fill("estudio@example.org")
+            t.get_by_text("Enviar link").click()
+            expect(t.locator("h1")).to_have_text("Confira seu e-mail")
+            url = re.search(
+                r"http://\S+/recuperar/nova/\S+", mail.outbox[-1].body
+            ).group()
+            t.goto(url)
+            new = uuid.uuid4().hex
+            t.locator("#id_new_password1").fill(new)
+            t.locator("#id_new_password2").fill(new)
+            t.get_by_text("Salvar senha").click()
+            t.get_by_text("Voltar para o login").click()
+            t.locator("#id_username").fill(username)
+            t.locator("#id_password").fill(new)
+            t.get_by_role("button", name="Entrar").click()
+            expect(t.locator(".item")).to_contain_text("Fachada")
             b.close()

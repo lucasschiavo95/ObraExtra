@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static br %}
+{% block content %}
+<section class="intro">
+    <div class="pitch">
+        <small>PARA QUEM TRABALHA COM REFORMAS</small>
+        <h1>Serviço extra?<br>Combine o valor <em>antes de fazer.</em></h1>
+        <p>Envie a proposta pelo WhatsApp, registre a aprovação do cliente e acompanhe quanto falta receber em cada obra.</p>
+        <a class="button" href="{% url 'signup' %}">Começar grátis &nbsp; →</a>
+        <a class="learn" href="#como">Ver como funciona</a>
+    </div>
+    <div class="scene">
+        <img src="{% static 'casa.svg' %}" alt="Ilustração de uma casa em reforma">
+        <div class="sample">
+            <div class="line"><small>CASA JARDIM · EXEMPLO</small><span>✓ Aprovado</span></div>
+            <b>Revestimento da suíte</b>
+            <div class="line">Mão de obra <strong>R$ 500,00</strong></div>
+            <div class="line">Materiais <strong>R$ 850,25</strong></div>
+            <div class="line">Total aprovado <strong>R$ 1.350,25</strong></div>
+        </div>
+    </div>
+</section>
+<section class="segment" id="como">
+    <small>COMO FUNCIONA</small>
+    <h2>Do pedido à última parcela</h2>
+    <div class="steps">
+        <div><b>01</b><h3>Detalhe o serviço</h3><p>Descreva o que mudou, anexe fotos e separe materiais e mão de obra. Seu logotipo acompanha a proposta.</p></div>
+        <div><b>02</b><h3>Peça a aprovação</h3><p>O cliente abre o link no celular, sem cadastro. Ele pode aprovar ou recusar com uma observação. Cada revisão ganha um novo link.</p></div>
+        <div><b>03</b><h3>Acompanhe o Pix</h3><p>O cliente paga direto na sua conta. Confira o extrato e registre cada parcela para atualizar o saldo da proposta.</p></div>
+    </div>
+</section>
+<section class="segment" id="planos">
+    <small>PLANOS MENSAIS</small>
+    <h2>Quantas obras você toca ao mesmo tempo?</h2>
+    <div class="prices">
+        <div>
+            <h3>Essencial</h3><b>Grátis</b>
+            <p>Até {{ limit }} obras ativas. Propostas com fotos, logotipo, Pix e controle de recebimentos. Arquive obras concluídas para liberar vagas.</p>
+            <a class="button" href="{% url 'signup' %}">Criar conta grátis</a>
+        </div>
+        <div>
+            <h3>Profissional</h3><b>{{ price|br }}<sub>/mês</sub></b>
+            <p>Todos os recursos do Essencial com obras ativas ilimitadas. Renovação mensal automática. Gerencie ou cancele pela sua conta.</p>
+            {% if enabled %}<a class="button" href="{% url 'signup' %}">Criar conta para assinar</a>{% else %}<span>Assinaturas em breve</span>{% endif %}
+        </div>
+    </div>
+</section>
+<footer><b>ObraExtra</b><a href="{% url 'login' %}">Já tenho conta →</a></footer>
+{% endblock %}

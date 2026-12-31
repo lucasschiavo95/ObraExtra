@@ -4,7 +4,7 @@
 <div class="line">Recebido <b>{{ x.paid|br }}</b></div>
 <div class="line">{% if public %}Saldo a pagar{% else %}Saldo a receber{% endif %} <b>{{ x.balance|br }}</b></div>
 {% if public %}
-    <small>Valores registrados pelo prestador. Este link não processa pagamentos.</small>
+    <small>Valores registrados pelo prestador. A confirmação de pagamentos é manual.</small>
 {% else %}
     {% for payment in x.payments.all %}
         <div class="receipt">

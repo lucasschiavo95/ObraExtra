@@ -4,12 +4,15 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="robots" content="noindex,nofollow">
+        {% if landing %}
+            <meta name="description" content="Orce serviços extras, envie propostas por WhatsApp, registre aprovações e acompanhe o saldo de cada obra.">
+            <link rel="stylesheet" href="{% static 'landing.css' %}">
+        {% else %}<meta name="robots" content="noindex,nofollow">{% endif %}
         <title>ObraExtra • Gestão de obras</title>
         <link rel="stylesheet" href="{% static 'style.css' %}">
         <script defer src="{% static 'app.js' %}"></script>
     </head>
-    <body>
+    <body{% if landing %} class="landing"{% endif %}>
         <header>
             <nav>
                 <a class="brand" href="{% url 'dashboard' %}">
@@ -17,8 +20,14 @@
                         <rect width="36" height="36" rx="10" fill="#193e35" />
                         <path d="M7 26V14L18 7L29 14V26H22V18H14V26Z" fill="#d1f48b" />
                     </svg>ObraExtra</a>
-                {% if user.is_authenticated and not public %}
+                {% if landing %}
+                    <a class="wide" href="#como">Como funciona</a>
+                    <a class="wide" href="#planos">Planos</a>
+                    <a href="{% url 'login' %}">Entrar</a>
+                    <a class="button" href="{% url 'signup' %}">Criar conta</a>
+                {% elif user.is_authenticated and not public %}
                     <a class="my-jobs" href="{% url 'dashboard' %}">Minhas obras</a>
+                    <a class="my-jobs" href="{% url 'plans' %}">Planos</a>
                     <a href="{% url 'profile' %}">Minha conta</a>
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}

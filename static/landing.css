@@ -1,0 +1,58 @@
+body.landing { background:#fafaf5; color:#153f35; }
+.landing nav, .landing main {max-width:1190px}
+.landing nav {gap:28px;height:84px}
+.landing .intro {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:4%;padding:14px 0 60px}
+.landing .pitch>small,.landing .segment>small {letter-spacing:.14em;color:#397550;font-weight:750;font-size:12px}
+.landing .pitch h1 {font-size:clamp(46px,5.3vw,76px);line-height:1.02;letter-spacing:-.063em;margin:26px 0}
+.landing .pitch em {display:block;font-style:normal;color:#40815d}
+.landing .pitch p {font-size:19px;max-width:475px;line-height:1.55;margin:0 0 32px}
+.landing .pitch .button {padding:16px 22px;font-size:17px}
+.landing .learn {margin-left:22px}
+.landing .scene {border-radius:30px;background:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px),#153f35;background-size:38px 38px;position:relative;overflow:hidden;aspect-ratio:1/1.03}
+.landing .scene img {width:113%;position:absolute;bottom:-1px;left:-6%}
+.landing .sample {position:absolute;left:7%;top:7%;background:white;border-radius:18px;width:73%;padding:4% 5%;box-shadow:0 20px 38px #0a271e32}
+.landing .sample .line {margin:8px 0;font-size:14px}
+.landing .sample small {font-size:11px;letter-spacing:.08em}
+.landing .sample span {background:#e2f5df;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650}
+.landing .sample b {display:block;font-size:22px;letter-spacing:-.04em;margin:12px 0}
+.landing .sample .line:last-child {border-top:1px solid #dae3db;padding-top:12px;font-weight:600}
+.landing .sample strong {white-space:nowrap}
+.landing .sample .line:last-child strong {font-size:19px}
+.landing .segment {border-top:1px solid #d8e0d8;padding:54px 0}
+.landing .segment h2 {font-size:clamp(30px,3.5vw,46px);margin:14px 0 35px}
+.landing .steps,.landing .prices {display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.landing .steps>div,.landing .prices>div {padding:30px;border-radius:18px;background:#eef2e8}
+.landing .steps b {background:#d8ebba;border-radius:50%;padding:10px;display:inline-block}
+.landing .segment h3 {font-size:22px;margin:18px 0 8px;letter-spacing:-.035em}
+.landing .segment p {font-size:16px;margin:0;line-height:1.6}
+.landing .prices {grid-template-columns:1fr 1fr}
+.landing .prices b {font-size:36px;letter-spacing:-.04em}
+.landing .prices p {margin:16px 0 26px}
+.landing .prices sub {font-size:16px;vertical-align:baseline}
+.landing .prices>div:last-child {background:#153f35;color:white}
+.landing .prices>div:last-child p {color:#e1ebe4}
+.landing .prices>div:last-child .button,.landing .prices span {padding:12px 16px;background:#d0f28d;color:#153f35;display:inline-block;border-radius:10px;font-weight:600}
+@media(max-width:960px){
+ .landing .sample {width:86%;top:5%}
+ .landing .sample b {font-size:18px}
+ .landing .sample .line {font-size:13px;margin:5px 0}
+ .landing .scene {min-height:405px;width:100%}
+ .landing .steps>div {padding:20px}
+ .landing .learn {display:block;margin:18px 0 0}
+}
+@media(max-width:780px){
+ .landing nav {height:68px;gap:12px}
+ .landing .wide {display:none}
+ .landing .intro,.landing .steps,.landing .prices {grid-template-columns:1fr;gap:18px}
+ .landing .intro {padding:26px 0;gap:32px}
+ .landing .pitch h1 {font-size:clamp(36px,11vw,56px);margin:20px 0}
+ .landing .pitch p {font-size:17px;margin-bottom:24px}
+ .landing .pitch .button {font-size:15px;padding:14px}
+ .landing .learn {display:inline-block;margin:10px 0 0 10px;font-size:14px}
+ .landing .scene {width:100%;max-width:495px;margin:auto}
+ .landing .segment {padding:32px 0}
+ .landing .sample small {font-size:10px}
+ .landing .sample .line {gap:4px}
+ .landing .sample span {font-size:11px}
+ .landing .prices>div {padding:22px}
+}

@@ -2,6 +2,16 @@
 
 Gestão de serviços adicionais em obras. Cada profissional tem uma conta e uma carteira de obras. O cliente consulta uma proposta por link, sem precisar criar conta.
 
+## Recursos comerciais
+
+- Página pública em `/` para visitantes e painel para usuários autenticados.
+- Logotipo e contato preservados por versão. Anexe até quatro fotos por proposta (JPEG, PNG ou WebP, 5 MB por arquivo).
+- Recuperação de senha por e-mail e inclusão de e-mail em contas antigas.
+- Pix direto ao prestador, com QR Code e código para copiar. Confirmação manual pelo extrato.
+- Plano Essencial de duas obras ativas e Profissional mensal com checkout, portal e webhooks da Stripe.
+
+Veja [Domínio, Pix, SMTP e assinaturas](docs/integracoes.md) para configurar serviços externos. A instalação local não cobra clientes nem publica o site.
+
 ## Executar localmente
 
 Use Python 3.12. No terminal, dentro do projeto, execute
@@ -55,7 +65,7 @@ python manage.py test obras checks.browser
 
 ### Capturas do fluxo
 
-Com o Chromium do Playwright instalado, execute `SCREENSHOTS=/tmp/telas python manage.py test checks.browser` em um terminal POSIX para salvar as 11 etapas com dados fictícios. O teste oculta o endereço privado nas imagens.
+Com o Chromium do Playwright instalado, execute `SCREENSHOTS=/tmp/telas python manage.py test checks.browser` em um terminal POSIX para salvar as 12 etapas com dados fictícios. O teste oculta o endereço privado nas imagens. Os pagamentos e dados de contato são fictícios. As respostas comerciais da Stripe são simuladas nos testes locais.
 
 ## Publicação
 

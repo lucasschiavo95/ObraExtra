@@ -19,3 +19,7 @@ CSRF_COOKIE_SECURE = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
 SECURE_HSTS_SECONDS = 3600
+
+# Nunca imprimir links de recuperação nos logs do servidor.
+if not os.getenv("EMAIL_HOST"):
+    EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"

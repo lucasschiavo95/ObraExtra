@@ -4,13 +4,27 @@
     <a href="{% url 'dashboard' %}">← Minhas obras</a>
     <h1>Perfil profissional</h1>
     <p>Estes dados aparecem nas novas propostas e revisões, inclusive no PDF. As propostas já emitidas permanecem iguais.</p>
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
-        {{ form.as_p }}
+        {{ form.non_field_errors }}
+        {{ form.name.as_field_group }}
+        {{ form.contact.as_field_group }}
+        {% if user.business.logo_data %}
+            <img class="business-logo" src="{% url 'logo' %}" alt="Logotipo atual">
+            {{ form.remove_logo.as_field_group }}
+        {% endif %}
+        {{ form.logo.as_field_group }}
+        <h2>Receber via Pix</h2>
+        <p>Opcional. Quem tiver o link de uma proposta aprovada com saldo verá sua chave. Prefira uma chave aleatória. Confira o nome e a conta no banco antes de compartilhar.</p>
+        {{ form.pix_key.as_field_group }}
+        {{ form.pix_city.as_field_group }}
+        <p>Uma alteração de chave vale apenas para as próximas emissões. Se a chave antiga deixar de funcionar, desative os links antigos e avise os clientes.</p>
         <button>Salvar perfil</button>
     </form>
     <h2>Minha conta</h2>
     <p>Usuário · {{ user.username }}</p>
+    <p>{{ user.email|default:"Sem e-mail de recuperação" }} · <a href="{% url 'change_email' %}">Editar e-mail</a></p>
+    <p><a href="{% url 'plans' %}">Minha assinatura →</a></p>
     <a href="{% url 'password' %}">Alterar senha</a>
     {% if user.is_staff and user.is_superuser %}
         <p><a href="{% url 'operations:index' %}">Administração →</a></p>

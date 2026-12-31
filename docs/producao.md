@@ -34,7 +34,11 @@ Use uma única instância com baixo volume de escritas para SQLite. Faça backup
 ## Atualizar a partir da versão inicial
 
 1. Suspenda as gravações, faça o backup e valide a restauração em um caminho separado.
-2. Use a mesma configuração de produção e o mesmo banco ao executar `python manage.py migrate --plan`. Confira as migrações de `admin` e `obras.0002_profile_and_receipts`.
+2. Use a mesma configuração de produção e o mesmo banco ao executar `python manage.py migrate --plan`. Confira as migrações de `admin`, `obras.0002_profile_and_receipts` e `obras.0003_commercial`.
 3. Aplique as migrações e atualize os arquivos estáticos antes de reiniciar o serviço. Recibos antigos permanecem ativos. Propostas antigas preservam seus links e não recebem dados de perfil retroativamente.
 4. Verifique um saldo conhecido e um link de teste após reiniciar. Se precisar voltar à versão anterior, restaure também o backup correspondente antes de reabrir o serviço. O código antigo ignora anulações.
 5. Crie um superusuário apenas se precisar da consulta operacional. Restrinja o acesso a `/admin/` no proxy à equipe responsável. Não use essa conta na operação cotidiana.
+
+## Serviços comerciais
+
+Siga o [guia de integrações](integracoes.md) para configurar domínio, SMTP, Pix e Stripe.

@@ -12,7 +12,7 @@
         {% endif %}
     {% endif %}
     {% if old.note %}<div class="decision">Observação do cliente<br>{{ old.note }}</div>{% endif %}
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form.non_field_errors }}
         {% if job %}
@@ -22,6 +22,8 @@
                 <div>{{ form.labor.as_field_group }}</div>
                 <div>{{ form.materials.as_field_group }}</div>
             </div>
+            {{ form.photos.as_field_group }}
+            {% if old %}<p>Sem novos arquivos, as fotos anteriores serão mantidas. Um novo envio substitui todas as fotos desta revisão.</p>{{ form.drop_photos.as_field_group }}{% endif %}
             <h2 class="cost" aria-live="polite" id="sum"></h2>
             <p>Confira os valores antes de emitir. Cada revisão gera um novo link.</p>
         {% else %}
