@@ -42,7 +42,7 @@ def profile(request):
     instance = BusinessProfile.objects.filter(owner=request.user).first()
     form = ProfileForm(
         request.POST if request.method == "POST" else None,
-        request.FILES,
+        request.FILES if request.method == "POST" else None,
         instance=instance,
     )
     if form.is_valid():

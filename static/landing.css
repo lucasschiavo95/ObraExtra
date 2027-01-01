@@ -1,16 +1,16 @@
 body.landing { background:#fafaf5; color:#153f35; }
-.landing nav, .landing main {max-width:1190px}
-.landing nav {gap:28px;height:84px}
+.landing {--page:1140px}
+.landing nav {min-height:78px}
 .landing .intro {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:4%;padding:14px 0 60px}
-.landing .pitch>small,.landing .segment>small {letter-spacing:.14em;color:#397550;font-weight:750;font-size:12px}
-.landing .pitch h1 {font-size:clamp(46px,5.3vw,76px);line-height:1.02;letter-spacing:-.063em;margin:26px 0}
+.landing .pitch>small,.landing .segment>small:first-child {letter-spacing:.14em;color:#397550;font-weight:750;font-size:12px}
+.landing .pitch h1 {font-size:clamp(40px,5.1vw,72px);line-height:1.02;letter-spacing:-.063em;margin:26px 0}
 .landing .pitch em {display:block;font-style:normal;color:#40815d}
 .landing .pitch p {font-size:19px;max-width:475px;line-height:1.55;margin:0 0 32px}
 .landing .pitch .button {padding:16px 22px;font-size:17px}
-.landing .learn {margin-left:22px}
-.landing .scene {border-radius:30px;background:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px),#153f35;background-size:38px 38px;position:relative;overflow:hidden;aspect-ratio:1/1.03}
-.landing .scene img {width:113%;position:absolute;bottom:-1px;left:-6%}
-.landing .sample {position:absolute;left:7%;top:7%;background:white;border-radius:18px;width:73%;padding:4% 5%;box-shadow:0 20px 38px #0a271e32}
+.landing .learn {display:inline-flex;align-items:center;min-height:46px;gap:7px}
+.landing .scene {border-radius:30px;background:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px),#153f35;background-size:38px 38px;position:relative;overflow:hidden;display:flex;align-items:flex-start;padding:7%}
+.landing .scene img {width:113%;max-width:none;position:absolute;bottom:-1px;left:-6%}
+.landing .sample {position:relative;z-index:1;background:white;border-radius:18px;width:min(100%,382px);padding:clamp(16px,2vw,24px);box-shadow:0 20px 38px #0a271e32}
 .landing .sample .line {margin:8px 0;font-size:14px}
 .landing .sample small {font-size:11px;letter-spacing:.08em}
 .landing .sample span {background:#e2f5df;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650}
@@ -33,26 +33,24 @@ body.landing { background:#fafaf5; color:#153f35; }
 .landing .prices>div:last-child p {color:#e1ebe4}
 .landing .prices>div:last-child .button,.landing .prices span {padding:12px 16px;background:#d0f28d;color:#153f35;display:inline-block;border-radius:10px;font-weight:600}
 @media(max-width:960px){
- .landing .sample {width:86%;top:5%}
  .landing .sample b {font-size:18px}
  .landing .sample .line {font-size:13px;margin:5px 0}
- .landing .scene {min-height:405px;width:100%}
+ .landing .scene {padding:5%;min-height:390px;width:100%}
  .landing .steps>div {padding:20px}
- .landing .learn {display:block;margin:18px 0 0}
+
 }
 @media(max-width:780px){
- .landing nav {height:68px;gap:12px}
- .landing .wide {display:none}
+ .landing nav {min-height:64px}
+
  .landing .intro,.landing .steps,.landing .prices {grid-template-columns:1fr;gap:18px}
  .landing .intro {padding:26px 0;gap:32px}
- .landing .pitch h1 {font-size:clamp(36px,11vw,56px);margin:20px 0}
+ .landing .pitch h1 {font-size:clamp(34px,10.7vw,56px);margin:20px 0}
  .landing .pitch p {font-size:17px;margin-bottom:24px}
  .landing .pitch .button {font-size:15px;padding:14px}
- .landing .learn {display:inline-block;margin:10px 0 0 10px;font-size:14px}
+ .landing .learn {font-size:15px}
  .landing .scene {width:100%;max-width:495px;margin:auto}
  .landing .segment {padding:32px 0}
  .landing .sample small {font-size:10px}
- .landing .sample .line {gap:4px}
  .landing .sample span {font-size:11px}
  .landing .prices>div {padding:22px}
 }
@@ -67,6 +65,9 @@ body.landing { background:#fafaf5; color:#153f35; }
 .ledger small {color:#d1f48b;letter-spacing:.12em}
 .landing .ledger h3 {font-size:28px;margin-bottom:32px}
 .ledger progress {accent-color:#cbf58d}
+.ledger progress::-webkit-progress-bar {background:#416358}
+.ledger progress::-webkit-progress-value {background:#cbf58d}
+.ledger progress::-moz-progress-bar {background:#cbf58d}
 .ledger b {font-size:26px;color:#d1f48b}
 .ledger button {background:#31584d;color:white}
 #demo-error {color:#952d18;margin-top:10px}
@@ -75,4 +76,31 @@ body.landing { background:#fafaf5; color:#153f35; }
  .trial button {width:100%}
  .trial .scenario .plain {margin-top:8px}
  .landing .ledger h3 {margin:6px 0 12px;font-size:22px}
+}
+
+.hero-actions {display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}
+.landing .learn::before {content:'▷';font-size:21px;line-height:1}
+.landing .scene::after {content:'';display:block;padding-bottom:104%}
+.landing .sample .line {gap:6px}
+.landing .sample span {white-space:nowrap}
+.landing .prices>div {display:flex;flex-direction:column;align-items:flex-start}
+.landing .prices h3 {margin-top:0}
+.landing .prices a,.landing .prices span {margin-top:auto}
+.landing .prices>div:last-child span {background:#ffffff15;color:#e1ebe4}
+.landing .segment>small:last-child {letter-spacing:0;color:var(--subtle);font-size:.9rem;font-weight:450}
+@media (max-width:500px) {
+  .hero-actions {display:grid;text-align:center;gap:4px}
+  .landing .learn {justify-content:center}
+  .landing .intro {gap:18px}
+  .landing .scene {min-height:360px}
+  .landing .scene::after {padding-bottom:112%}
+  .landing .sample {padding:14px 16px}
+  .landing .sample b {margin:9px 0}
+  .landing .sample .line:last-child strong {font-size:16px}
+  .landing .steps>div {display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+  .landing .steps b {grid-row:1;margin:0}
+  .landing .steps h3 {margin:0;font-size:20px}
+  .landing .steps p {grid-column:1/-1}
+  .landing .prices .button {width:100%}
+  .trial>div {padding:18px}
 }

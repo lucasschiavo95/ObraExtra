@@ -22,9 +22,12 @@ jobs:
           cache: pip
           cache-dependency-path: requirements/*.txt
       - run: python -m pip install -r requirements/dev.txt
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m playwright install --with-deps chromium webkit
       - run: python manage.py check
       - run: python manage.py makemigrations --dry-run --check
       - run: node --check static/app.js && node --check static/demo.js
       - run: python -m checks.upgrade
       - run: python manage.py test obras checks.browser checks.test_backup
+      - run: python manage.py test checks.browser.BrowserWorkflow.test_responsive_layout
+        env:
+          LAYOUT_BROWSER: webkit

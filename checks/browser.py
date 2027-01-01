@@ -126,6 +126,7 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             t.locator("#id_method").select_option("Pix")
             click(t, "Registrar recebimento")
             expect(t.locator(".Recebido")).to_be_visible()
+            click(t, "Menu")
             click(t, "Sair")
             fill(t, name, pw)
             click(t, "Entrar")
@@ -349,3 +350,131 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             for page in (guest, owner):
                 self.assertTrue(page.evaluate("document.body.scrollWidth<=innerWidth"))
             browser.close()
+
+    def test_responsive_layout(self):
+        """Valida telas estreitas, transições do menu e dados no limite de tamanho."""
+        from django.contrib.auth.models import User
+
+        from obras.models import BusinessProfile, Job, Proposal
+
+        password = uuid.uuid4().hex
+        user = User.objects.create_user("jardim", password=password)
+        BusinessProfile.objects.create(owner=user, name="Jardim Reformas")
+        job = Job.objects.create(
+            owner=user, name="Casa Jardim", client="Maria Silva", base=28000
+        )
+        for title, status, labor, materials in [
+            ("Pintura da fachada", "Recusado", 1200, 420),
+            ("Instalação de tomadas", "Aprovado", 690, 160),
+            ("Revestimento da suíte", "Pendente", 500, 850),
+        ]:
+            proposal = Proposal.objects.create(
+                job=job,
+                title=title,
+                description="Serviço adicional",
+                labor=labor,
+                materials=materials,
+                status=status,
+            )
+        long_job = Job.objects.create(
+            owner=user,
+            name="J" * 100,
+            client="C" * 100,
+            base="9999999999.99",
+            archived=True,
+        )
+        long_item = Proposal.objects.create(
+            job=long_job,
+            title="S" * 120,
+            description="X" * 700,
+            labor="9999999999.99",
+            materials="9999999999.99",
+            status="Aprovado",
+        )
+
+        with sync_playwright() as p:
+            if os.getenv("LAYOUT_BROWSER") == "webkit":
+                b = p.webkit.launch()
+            else:
+                b = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            page = b.new_page(has_touch=True, locale="pt-BR", is_mobile=True)
+            page.set_default_timeout(5000)
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+
+            def inspect(route, name=None, expand=False):
+                page.goto(self.live_server_url + route)
+                page.evaluate("document.fonts.ready")
+                if expand:
+                    page.locator(".sheet details").evaluate_all(
+                        "nodes=>nodes.forEach(n=>n.open=true)"
+                    )
+                for width in [320, 360, 390, 540, 768, 820, 881, 1024, 1440]:
+                    page.set_viewport_size({"width": width, "height": 880})
+                    with self.subTest(route=route, width=width):
+                        self.assertLessEqual(
+                            page.evaluate("document.documentElement.scrollWidth"), width
+                        )
+                        clipped = page.evaluate("""() => Array.from(document.querySelectorAll(
+                            'main button, nav a, main .button, .sheet, .panel, .item, .stats, .pill, .cost, .sample, summary, h1, h2, .trial>div, .installment'
+                        )).filter(node => node.clientWidth && node.scrollWidth>node.clientWidth+1)
+                        .map(node => node.tagName + '.' + node.className)""")
+                        self.assertEqual(clipped, [])
+                    if (
+                        name
+                        and width in [390, 768, 1440]
+                        and (folder := os.getenv("SCREENSHOTS"))
+                    ):
+                        target = Path(folder) / "responsivo"
+                        target.mkdir(parents=True, exist_ok=True)
+                        page.screenshot(
+                            path=target / f"{name}-{width}.png",
+                            full_page=True,
+                            mask=[page.locator("#url")],
+                        )
+
+            inspect("/", "inicio")
+            page.set_viewport_size({"width": 320, "height": 640})
+            menu = page.locator("#menu")
+            menu.tap()
+            page.locator('#links a[href="#planos"]').tap()
+            expect(menu).to_have_attribute("aria-expanded", "false")
+            inspect("/cadastro/")
+            inspect("/recuperar/")
+            inspect("/entrar/")
+            page.locator("#id_username").fill(user.username)
+            page.locator("#id_password").fill(password)
+            page.get_by_role("button", name="Entrar").click()
+            page.wait_for_selector("#jobs")
+            inspect("/", "painel")
+            page.set_viewport_size({"width": 360, "height": 640})
+            menu.tap()
+            expect(page.locator("#links")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(menu).to_be_focused()
+            expect(page.locator("#links")).to_be_hidden()
+            page.locator("#choose").tap()
+            expect(page.locator("dialog")).to_be_visible()
+            page.locator(".pick").first.tap()
+            expect(page.locator("#id_title")).to_be_visible()
+            expect(page.locator(".errorlist")).to_have_count(0)
+            page.locator("#model").select_option(label="Elétrica")
+            page.locator("#id_labor").fill("0")
+            page.locator("#id_materials").fill("0")
+            page.get_by_role("button", name="Emitir proposta").tap()
+            expect(page.locator(".errorlist").first).to_be_focused()
+            inspect(f"/obra/{job.pk}/novo/", "novo", expand=True)
+            inspect(f"/obra/{job.pk}/revisar/{proposal.pk}/")
+            expect(page.locator("#id_title")).to_have_value(proposal.title)
+            expect(page.locator(".errorlist")).to_have_count(0)
+            inspect("/conta/")
+            expect(page.locator("#id_name")).to_have_value("Jardim Reformas")
+            expect(page.locator(".errorlist")).to_have_count(0)
+            inspect("/planos/")
+            inspect("/nova/")
+            inspect(f"/obra/{long_job.pk}/")
+            inspect(f"/adicional/{long_item.pk}/", expand=True)
+            inspect(f"/p/{long_item.token}/")
+            inspect(f"/p/{proposal.token}/", "cliente", expand=True)
+            self.assertEqual(errors, [])
+            b.close()

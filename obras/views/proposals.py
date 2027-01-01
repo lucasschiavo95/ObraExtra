@@ -44,7 +44,7 @@ def create(request, job_id, previous=None):
         initial = {k: getattr(old, k) for k in ExtraForm.Meta.fields}
     form = ExtraForm(
         request.POST if request.method == "POST" else None,
-        request.FILES,
+        request.FILES if request.method == "POST" else None,
         initial=initial,
     )
     if form.is_valid() and form.cleaned_data.get("client_email"):

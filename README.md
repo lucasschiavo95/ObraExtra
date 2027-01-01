@@ -52,7 +52,7 @@ A versão anterior está em [docs/prototipo.html](docs/prototipo.html). Seus dad
 - `config/` reúne as configurações comuns, de desenvolvimento e de produção. As rotas da aplicação ficam em `obras/urls.py`.
 - `obras/models.py` define obras, propostas e recebimentos. As regras de entrada ficam em `obras/forms.py`. A emissão de versões e a anulação de lançamentos ficam em `obras/services.py`.
 - `obras/views/` separa contas, obras, propostas e relatórios. O painel e o CSV compartilham a seleção de registros por usuário.
-- `templates/` contém as páginas e o formulário de decisão do cliente. Os estilos, scripts e ilustrações ficam em `static/`.
+- `templates/` contém as páginas e o formulário de decisão do cliente. Os estilos, scripts e ilustrações ficam em `static/`. A fonte DM Sans é servida localmente com a [licença SIL OFL](static/fonts/DM-Sans-LICENSE.txt).
 - `obras/tests.py` e `obras/test_operations.py` cobrem as regras do servidor. O cenário de ponta a ponta fica em `checks/browser.py`.
 
 ## Testes
@@ -60,16 +60,17 @@ A versão anterior está em [docs/prototipo.html](docs/prototipo.html). Seus dad
 ```sh
 python manage.py test
 python -m pip install -r requirements/dev.txt
-python -m playwright install chromium
+python -m playwright install chromium webkit
 python -m checks.upgrade
 python manage.py test obras checks.browser checks.test_backup
+LAYOUT_BROWSER=webkit python manage.py test checks.browser.BrowserWorkflow.test_responsive_layout
 ```
 
-`checks.upgrade` cria um arquivo SQLite temporário, verifica a migração com dados da versão anterior e testa gravações simultâneas. O último comando executa a suíte de servidor e navegador. O Django inicia um servidor temporário em uma porta livre e usa um banco de testes separado. Para usar um Chromium já instalado, configure a variável CHROMIUM com o caminho do executável.
+`checks.upgrade` cria um arquivo SQLite temporário, verifica a migração com dados da versão anterior e testa gravações simultâneas. A suíte completa usa Chromium. O último comando repete o teste de layout no WebKit. A verificação cobre nove larguras de 320 a 1440 pixels, navegação por toque e teclado, formulários e valores extensos. O Django inicia um servidor temporário em uma porta livre e usa um banco de testes separado. Para usar um Chromium já instalado, configure a variável CHROMIUM com o caminho do executável.
 
 ### Capturas do fluxo
 
-Com o Chromium do Playwright instalado, execute `SCREENSHOTS=/tmp/telas python manage.py test checks.browser` em um terminal POSIX para salvar as 16 etapas com dados fictícios. O teste oculta o endereço privado nas imagens. Os pagamentos e dados de contato são fictícios. As respostas comerciais da Stripe são simuladas nos testes locais.
+Com o Chromium do Playwright instalado, execute `SCREENSHOTS=/tmp/telas python manage.py test checks.browser` em um terminal POSIX para salvar 16 etapas com dados fictícios e 12 capturas em três tamanhos na subpasta `responsivo`. O teste oculta o endereço privado nas imagens. Os pagamentos e dados de contato são fictícios. As respostas comerciais da Stripe são simuladas nos testes locais.
 
 ## Publicação
 

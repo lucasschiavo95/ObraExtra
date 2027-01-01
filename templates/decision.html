@@ -1,6 +1,6 @@
 {% load br l10n %}
 {% if can_decide %}
-    <section id="resposta" class="screen">
+    <section id="resposta" class="screen panel">
         <h2>{% if x.pending_change %}Resposta ao ajuste{% else %}Sua decisão{% endif %}</h2>
         {% if x.client_email %}
             <form method="post" action="{% url 'request_code' x.token %}">{% csrf_token %}

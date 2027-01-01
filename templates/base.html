@@ -4,40 +4,48 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}ObraExtra • Gestão de obras{% endblock %}</title>
+        <meta name="theme-color" content="#153f35">
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{% static 'fonts/dm-sans-latin-wght-normal.woff2' %}">
+        <link rel="stylesheet" href="{% static 'style.css' %}">
         {% if landing %}
             <meta name="description" content="Orce serviços extras, envie propostas por WhatsApp, registre aprovações e acompanhe o saldo de cada obra.">
             <link rel="stylesheet" href="{% static 'landing.css' %}">
         {% else %}<meta name="robots" content="noindex,nofollow">{% endif %}
-        <title>ObraExtra • Gestão de obras</title>
-        <link rel="stylesheet" href="{% static 'style.css' %}">
+        {% block styles %}{% endblock %}
         <script defer src="{% static 'app.js' %}"></script>
     </head>
     <body{% if landing %} class="landing"{% endif %}>
+        <a class="skip" href="#conteudo">Ir para o conteúdo</a>
         <header>
-            <nav>
+            <nav aria-label="Principal">
                 <a class="brand" href="{% url 'dashboard' %}">
-                    <svg width="36" height="36" viewBox="0 0 36 36">
+                    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
                         <rect width="36" height="36" rx="10" fill="#193e35" />
                         <path d="M7 26V14L18 7L29 14V26H22V18H14V26Z" fill="#d1f48b" />
                     </svg>ObraExtra</a>
-                {% if landing %}
-                    <a class="wide" href="#como">Como funciona</a>
-                    <a class="wide" href="#planos">Planos</a>
-                    <a href="{% url 'login' %}">Entrar</a>
-                    <a class="button" href="{% url 'signup' %}">Criar conta</a>
-                {% elif user.is_authenticated and not public %}
-                    <a class="my-jobs" href="{% url 'dashboard' %}">Minhas obras</a>
-                    <a class="my-jobs" href="{% url 'plans' %}">Planos</a>
-                    <a href="{% url 'profile' %}">Minha conta</a>
-                    <form method="post" action="{% url 'logout' %}">
-                        {% csrf_token %}
-                        <button class="plain">Sair</button>
-                    </form>
+                {% if landing or user.is_authenticated and not public %}
+                    {% if landing %}<a class="quick-login" href="{% url 'login' %}">Entrar</a>{% endif %}
+                    <button hidden id="menu" aria-expanded="false" aria-controls="links" class="plain">{% include "icon.html" with name="menu" %} Menu</button>
+                    <div id="links">
+                        {% if landing %}
+                            <a href="#como">Como funciona</a>
+                            <a href="#demo">Demonstração</a>
+                            <a href="#planos">Planos</a>
+                            <a class="login" href="{% url 'login' %}">Entrar</a>
+                            <a class="button" href="{% url 'signup' %}">Criar conta</a>
+                        {% else %}
+                            <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Minhas obras</a>
+                            <a href="{% url 'plans' %}" {% if request.resolver_match.url_name == 'plans' %}aria-current="page"{% endif %}>Planos</a>
+                            <a href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>Minha conta</a>
+                            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="plain">Sair</button></form>
+                        {% endif %}
+                    </div>
                 {% endif %}
             </nav>
         </header>
-        <main>
-            {% if not public %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
+        <main id="conteudo">
+            {% if not public %}{% for message in messages %}<p role="status" class="{{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
             {% block content %}{% endblock %}
             <footer class="screen policies">
                 <a href="{% url 'privacy' %}">Privacidade</a>
