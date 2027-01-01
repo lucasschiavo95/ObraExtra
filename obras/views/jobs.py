@@ -4,9 +4,10 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from ..billing import can_open
-from ..forms import JobForm
+from ..forms.proposals import JobForm
 from ..models import Job
+from ..queries import financial_rows
+from ..services.billing import can_open
 from .decorators import atomic_post
 
 
@@ -25,7 +26,7 @@ def create(request):
         job.owner = request.user
         job.save()
         return redirect("job", job.pk)
-    return render(request, "create.html", {"form": form})
+    return render(request, "jobs/create.html", {"form": form})
 
 
 @login_required
@@ -33,12 +34,7 @@ def create(request):
 @transaction.atomic
 def archive(request, pk):
     job = get_object_or_404(Job, pk=pk, owner=request.user)
-    if not job.archived and any(
-        x.label in ["Pendente", "Aprovado", "A devolver"] or x.pending_change
-        for x in job.extras.defer("confirmation").prefetch_related(
-            "payments", "adjustments", "refunds"
-        )
-    ):
+    if not job.archived and any(row.blocks_archive for row in financial_rows([job])):
         messages.error(
             request, "Resolva propostas e recebimentos pendentes antes de arquivar."
         )

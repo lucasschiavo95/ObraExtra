@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load br static %}
+{% block title %}Minhas obras · ObraExtra{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/dashboard.js' %}"></script>{% endblock %}
+{% block content %}
+{% if jobs %}
+    <div class="heading">
+        <h1>Visão geral</h1>
+        <div class="job-picker">
+            {% include "components/icon.html" with name="house" %}
+            <select id="jobs" aria-label="Selecionar obra">
+                <option value="{% url 'dashboard' %}">Todas as obras ativas</option>
+                {% for j in jobs %}
+                    <option value="{% url 'job' j.id %}" {% if job == j %}selected{% endif %}>{% if j.archived %}Arquivada · {% endif %}{{ j.name }} · {{ j.client }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <a class="button secondary" href="{% url 'new_job' %}">＋ Nova obra</a>
+    </div>
+    <section class="overview" aria-label="Resumo financeiro">
+        <div class="banner">
+            <div>
+                <small>Valor atualizado {% if job %}da obra{% else %}dos contratos{% endif %}</small>
+                <strong class="total">{{ total|br }}</strong>
+                <div class="breakdown"><span>Original {{ base|br }}</span><b>+ {{ approved|br }} em adicionais</b></div>
+            </div>
+        </div>
+        <dl class="stats">
+            <div><dt>{% include "components/icon.html" with name="clock" %}Em aprovação</dt><dd>{{ pending|br }}</dd></div>
+            <div><dt>{% include "components/icon.html" with name="incoming" %}A receber</dt><dd>{{ due|br }}</dd></div>
+            <div><dt>{% include "components/icon.html" with name="check" %}Recebido</dt><dd>{{ paid|br }}</dd></div>
+        </dl>
+    </section>
+    {% if overdue or refund_due %}
+        <div class="warning line">
+            {% if overdue %}<span>Em atraso · <b>{{ overdue|br }}</b></span>{% endif %}
+            {% if refund_due %}<span>A devolver · <b>{{ refund_due|br }}</b></span>{% endif %}
+        </div>
+    {% endif %}
+    <section class="panel">
+        <div class="panel-head">
+            <h2><span>Serviços </span>adicionais</h2>
+            {% if job and not job.archived %}<a class="button" href="{% url 'new_extra' job.id %}">＋ Novo adicional</a>{% elif not job %}<button id="choose">＋ Novo adicional</button>{% endif %}
+        </div>
+        {% if rows %}
+            <div class="filters">
+                <div class="query">
+                    {% include "components/icon.html" with name="search" %}
+                    <input type="search" aria-label="Pesquisar" placeholder="Serviço, obra ou cliente" id="search">
+                </div>
+                <select aria-label="Situação" id="filter">
+                    <option value="">Todas as situações</option>
+                    <option>Pendente</option>
+                    <option>Aprovado</option>
+                    <option>Recebido</option>
+                    <option>Revisão</option>
+                    <option>Expirado</option>
+                    <option>A devolver</option>
+                    <option>Recusado</option>
+                    <option>Cancelado</option>
+                    <option>Substituído</option>
+                </select>
+            </div>
+            <div class="columns" aria-hidden="true"><span>Serviço</span><span>Situação</span><span>Valor</span></div>
+            {% for x in rows %}
+                <a class="item" data-state="{{ x.label }}" href="{% url 'detail' x.id %}">
+                    <div class="service">
+                        <strong>{{ x.title }}</strong>
+                        <small>{{ x.job }} · {{ x.job.client }}</small>
+                        <small>#{{ x.id }} · {{ x.created|date:"d/m/Y" }}</small>
+                    </div>
+                    <span class="pill {{ x.label }}">{{ x.label }}</span>
+                    <div class="amount">
+                        <b>{{ x.net_total|br }}</b>
+                        {% if x.overdue %}<small class="late">{{ x.overdue|br }} em atraso</small>{% endif %}
+                        {% if x.refund_due %}<small>Devolver {{ x.refund_due|br }}</small>{% endif %}
+                        {% if x.pending_change %}<small>Ajuste pendente</small>{% endif %}
+                        {% if x.label == "Aprovado" and x.paid %}<small>Faltam {{ x.balance|br }}</small>{% endif %}
+                    </div>
+                    {% include "components/icon.html" with name="arrow" %}
+                </a>
+            {% endfor %}
+            <p id="empty" aria-live="polite" hidden>Nenhum resultado. <button type="button" id="reset" class="plain">Limpar filtros</button></p>
+        {% else %}
+            <p class="hint">Nenhum adicional registrado.{% if not job.archived %} Crie uma proposta para enviar ao cliente.{% endif %}</p>
+        {% endif %}
+    </section>
+    <footer class="report-actions">
+        <a href="{% if job %}{% url 'job_report' job.id %}{% else %}{% url 'report' %}{% endif %}">{% include "components/icon.html" with name="download" %}Exportar adicionais em CSV</a>
+        {% if job %}<form method="post" action="{% url 'archive' job.id %}">{% csrf_token %}<button class="plain">{% if job.archived %}Reativar{% else %}Arquivar{% endif %} obra</button></form>{% endif %}
+    </footer>
+    <dialog aria-labelledby="job-title">
+        <div class="line">
+            <h2 id="job-title">Selecione a obra</h2>
+            <form method="dialog"><button class="plain">Fechar</button></form>
+        </div>
+        {% for j in jobs %}{% if not j.archived %}<a class="pick" href="{% url 'new_extra' j.id %}">{{ j }} · {{ j.client }} →</a>{% endif %}{% endfor %}
+        <a class="button" href="{% url 'new_job' %}">＋ Nova obra</a>
+    </dialog>
+{% else %}
+    <section class="cover"><h1>Cadastre sua primeira obra</h1><p>Informe o cliente e o valor do contrato para começar.</p><a class="button" href="{% url 'new_job' %}">Cadastrar obra →</a></section>
+{% endif %}
+{% endblock %}

@@ -1,30 +1,24 @@
 import uuid
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
-from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
-from ..forms import AdjustmentForm, ExtraForm, PaymentForm
-from ..models import Adjustment, Job, Proposal, Refund, token
-from ..services import issue_proposal
-from ..verification import verified
+from ..forms.payments import PaymentForm
+from ..forms.proposals import AdjustmentForm, ProposalForm
+from ..models import Adjustment, Job, Proposal
+from ..queries import proposal_details
+from ..services.payments import record_refund
+from ..services.proposals import (
+    cancel_pending,
+    issue_proposal,
+    rotate_link,
+    withdraw_adjustment,
+)
 from .decorators import atomic_post
-
-
-def get_proposal(**filters):
-    queryset = (
-        Proposal.objects.select_related("job")
-        .defer("confirmation")
-        .annotate(has_proof=~Q(confirmation=""))
-        .prefetch_related("payments", "adjustments", "refunds")
-    )
-    return get_object_or_404(queryset, **filters)
 
 
 @login_required
@@ -38,22 +32,16 @@ def create(request, job_id, previous=None):
             Proposal,
             job=job,
             pk=previous,
-            status__in=["Pendente", "Recusado", "Revisão"],
+            status__in=Proposal.REVISABLE,
             revision=None,
         )
-        initial = {k: getattr(old, k) for k in ExtraForm.Meta.fields}
-    form = ExtraForm(
+        initial = {k: getattr(old, k) for k in ProposalForm.Meta.fields}
+    form = ProposalForm(
         request.POST if request.method == "POST" else None,
         request.FILES if request.method == "POST" else None,
         initial=initial,
+        owner=request.user,
     )
-    if form.is_valid() and form.cleaned_data.get("client_email"):
-        if not verified(request.user):
-            form.add_error(
-                "client_email", "Primeiro verifique seu e-mail em Minha conta."
-            )
-        elif settings.EMAIL_BACKEND.endswith("dummy.EmailBackend"):
-            form.add_error("client_email", "Envio de e-mail indisponível.")
     if form.is_valid():
         proposal = issue_proposal(
             form.save(commit=False),
@@ -63,47 +51,33 @@ def create(request, job_id, previous=None):
             drop_photos=form.cleaned_data["drop_photos"],
         )
         return redirect("detail", proposal.pk)
-    return TemplateResponse(request, "create.html", dict(form=form, job=job, old=old))
+    return TemplateResponse(
+        request, "proposals/create.html", dict(form=form, job=job, old=old)
+    )
 
 
 def change_proposal(request, proposal):
     """Retorna um formulário apenas quando o lançamento exige correção."""
     action = request.POST.get("action")
     if action == "revoke":
-        proposal.token = token()
-        proposal.save(update_fields=["token"])
+        rotate_link(proposal)
         messages.success(request, "Link anterior desativado.")
-    elif action == "cancel" and proposal.status == "Pendente":
-        proposal.status = "Cancelado"
-        proposal.decided = timezone.now()
-        proposal.save(update_fields=["status", "decided"])
-    elif (
-        action == "withdraw"
-        and proposal.pending_change
-        and request.POST.get("change") == str(proposal.pending_change.pk)
+    elif action == "cancel" and cancel_pending(proposal):
+        messages.success(request, "Proposta cancelada.")
+    elif action == "withdraw" and withdraw_adjustment(
+        proposal, request.POST.get("change")
     ):
-        proposal.adjustments.filter(status="Pendente").update(
-            status="Retirado", decided=timezone.now()
-        )
-    elif (
-        action == "refund"
-        and proposal.refund_due
-        and proposal.last_accepted
-        and not proposal.job.archived
-    ):
-        if request.POST.get("amount") == str(proposal.refund_due) and request.POST.get(
-            "change"
-        ) == str(proposal.last_accepted.pk):
-            Refund.objects.create(proposal=proposal, value=proposal.refund_due)
+        messages.success(request, "Pedido de ajuste retirado.")
+    elif action == "refund":
+        if record_refund(
+            proposal,
+            change_id=request.POST.get("change"),
+            amount=request.POST.get("amount"),
+        ):
             messages.success(request, "Devolução registrada.")
         else:
             messages.error(request, "O valor mudou. Confira antes de confirmar.")
-    elif (
-        action == "pay"
-        and not proposal.pending_change
-        and proposal.label == "Aprovado"
-        and not proposal.job.archived
-    ):
+    elif action == "pay" and proposal.can_collect:
         form = PaymentForm(request.POST, proposal=proposal)
         if not form.is_valid():
             if form.has_error("receipt"):
@@ -124,7 +98,7 @@ def change_proposal(request, proposal):
 @never_cache
 @atomic_post
 def detail(request, pk):
-    proposal = get_proposal(job__owner=request.user, pk=pk)
+    proposal = get_object_or_404(proposal_details(), job__owner=request.user, pk=pk)
     if request.method == "POST":
         form = change_proposal(request, proposal)
         if form is None:
@@ -137,7 +111,7 @@ def detail(request, pk):
     link = request.build_absolute_uri(reverse("public", args=[proposal.token]))
     return TemplateResponse(
         request,
-        "proposal.html",
+        "proposals/proposal.html",
         dict(x=proposal, link=link, form=form, images=proposal.images.only("position")),
     )
 
@@ -146,24 +120,27 @@ def detail(request, pk):
 @never_cache
 @atomic_post
 def adjust(request, pk):
-    x = get_proposal(
-        pk=pk, job__owner=request.user, job__archived=False, status="Aprovado"
+    proposal = get_object_or_404(
+        proposal_details(),
+        pk=pk,
+        job__owner=request.user,
+        job__archived=False,
+        status=Proposal.Status.APPROVED,
     )
-    if x.pending_change or not x.net_total or x.refund_due:
+    if not proposal.can_adjust:
         messages.error(request, "Resolva as pendências ou confira o valor atual.")
         return redirect("detail", pk)
-    form = AdjustmentForm(request.POST if request.method == "POST" else None)
+    form = AdjustmentForm(
+        request.POST if request.method == "POST" else None, proposal=proposal
+    )
     if form.is_valid():
-        if form.cleaned_data["value"] >= x.net_total:
-            form.add_error(
-                "value", "Informe um total menor que o atual ou zero para cancelar."
-            )
-        else:
-            Adjustment.objects.create(
-                proposal=x, original=x.net_total, **form.cleaned_data
-            )
-            messages.success(
-                request, "Envie o link ao cliente para que ele confirme o ajuste."
-            )
-            return redirect("detail", pk)
-    return TemplateResponse(request, "adjust.html", dict(x=x, form=form))
+        Adjustment.objects.create(
+            proposal=proposal, original=proposal.net_total, **form.cleaned_data
+        )
+        messages.success(
+            request, "Envie o link ao cliente para que ele confirme o ajuste."
+        )
+        return redirect("detail", pk)
+    return TemplateResponse(
+        request, "proposals/adjust.html", dict(x=proposal, form=form)
+    )

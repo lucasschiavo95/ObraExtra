@@ -70,6 +70,9 @@ class JobAdmin(ReadOnlyAdmin):
 
 @register(Proposal, site=operations)
 class ProposalAdmin(ReadOnlyAdmin):
+    def get_queryset(self, request):
+        return super().get_queryset(request).defer("confirmation")
+
     list_display = ("id", "title", "job", "status", "created", "decided")
     list_select_related = ("job",)
     search_fields = ("title", "job__name", "job__owner__username")

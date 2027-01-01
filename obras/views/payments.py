@@ -4,9 +4,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from ..forms import VoidForm
+from ..forms.payments import VoidForm
 from ..models import Payment
-from ..services import void_receipt
+from ..services.payments import void_receipt
 
 
 @login_required
@@ -14,7 +14,7 @@ from ..services import void_receipt
 @require_http_methods(["GET", "POST"])
 def void(request, pk, payment_id):
     payment = get_object_or_404(
-        Payment.objects.select_related("proposal__job"),
+        Payment.objects.select_related("proposal__job").defer("proposal__confirmation"),
         pk=payment_id,
         proposal_id=pk,
         proposal__job__owner=request.user,
@@ -34,4 +34,4 @@ def void(request, pk, payment_id):
         else:
             messages.error(request, "O lançamento mudou. Confira o saldo.")
         return redirect("detail", pk)
-    return render(request, "void.html", {"payment": payment, "form": form})
+    return render(request, "proposals/void.html", {"payment": payment, "form": form})

@@ -19,7 +19,7 @@ urlpatterns = [
     path(
         "privacidade/",
         TemplateView.as_view(
-            template_name="privacy.html",
+            template_name="legal/privacy.html",
             extra_context={
                 "operator": settings.SERVICE_OPERATOR,
                 "contact": settings.PRIVACY_CONTACT,
@@ -27,17 +27,19 @@ urlpatterns = [
         ),
         name="privacy",
     ),
-    path("termos/", TemplateView.as_view(template_name="terms.html"), name="terms"),
+    path(
+        "termos/", TemplateView.as_view(template_name="legal/terms.html"), name="terms"
+    ),
     path("conta/verificar/", accounts.verify_email, name="verify_email"),
     path("adicional/<int:pk>/ajuste/", proposals.adjust, name="adjust"),
     path("p/<str:code>/codigo/", decisions.request_code, name="request_code"),
     path("p/<str:code>/comprovante/", decisions.confirmation, name="confirmation"),
-    path("conta/email/", recovery.change_email, name="change_email"),
+    path("conta/email/", accounts.change_email, name="change_email"),
     path("recuperar/", recovery.ResetRequest.as_view(), name="password_reset"),
     path(
         "recuperar/enviado/",
         TemplateView.as_view(
-            template_name="recovery.html",
+            template_name="accounts/recovery.html",
             extra_context={
                 "title": "Confira seu e-mail",
                 "notice": "Se o endereço estiver cadastrado, você receberá instruções para criar uma nova senha.",
@@ -53,7 +55,7 @@ urlpatterns = [
     path(
         "recuperar/concluido/",
         TemplateView.as_view(
-            template_name="recovery.html",
+            template_name="accounts/recovery.html",
             extra_context={
                 "title": "Senha atualizada",
                 "notice": "Entre com a nova senha para acessar suas obras.",

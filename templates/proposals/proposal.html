@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load br %}
+{% block title %}Proposta #{{ x.id }} · ObraExtra{% endblock %}
+{% block content %}
+<section class="sheet workspace{% if public and not can_decide and x.status != 'Aprovado' %} compact{% endif %}">
+    {% if not public %}<a class="screen back" href="{% url 'job' x.job_id %}">← {{ x.job }}</a>{% endif %}
+    <div class="split">
+        <div class="panel document">
+            <div class="line metadata">
+                <small>PROPOSTA #{{ x.id }} · {{ x.created|date:"d/m/Y" }}</small>
+                <span class="pill {{ x.label }}">{{ x.label }}</span>
+            </div>
+            {% include "proposals/partials/scope.html" %}
+            {% if x.has_proof %}
+                <p class="screen"><a href="{% url 'confirmation' x.token %}">↓ Baixar comprovante da aprovação original</a></p>
+            {% endif %}
+            {% include "proposals/partials/changes.html" %}
+            {% include "proposals/partials/schedule.html" %}
+            {% if not public %}
+                {% if x.previous %}<a class="screen" href="{% url 'detail' x.previous_id %}">← Versão anterior #{{ x.previous_id }}</a>{% endif %}
+                {% if x.revision %}<a class="screen" href="{% url 'detail' x.revision.id %}">Ver revisão #{{ x.revision.id }} →</a>{% endif %}
+            {% endif %}
+        </div>
+        <div class="tools">
+            {% if x.status == "Aprovado" %}<section class="panel payment">{% include "proposals/partials/payments.html" %}</section>{% endif %}
+            {% if pix %}
+                <section class="panel pix screen">
+                    <h2>Pagar via Pix</h2>
+                    <img src="data:image/png;base64,{{ qr }}" alt="QR Code Pix de {{ x.balance|br }}">
+                    <p>Este Pix cobra o saldo total de <b>{{ x.balance|br }}</b>. Para uma parcela, combine o pagamento com o prestador. Confira o favorecido no banco. Após pagar, aguarde a confirmação do prestador. Não pague novamente.</p>
+                    <input id="pix" aria-label="Pix Copia e Cola" readonly value="{{ pix }}">
+                    <button type="button" id="copy-pix">Copiar código Pix</button>
+                </section>
+            {% endif %}
+            {% if public %}{% include "proposals/partials/decision.html" %}{% else %}{% include "proposals/partials/sharing.html" %}{% endif %}
+            <button class="secondary screen" id="print">Imprimir / salvar PDF</button>
+        </div>
+    </div>
+</section>
+{% endblock %}

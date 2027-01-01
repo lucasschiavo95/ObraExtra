@@ -4,3 +4,7 @@
 __pycache__/
 staticfiles/
 *.pyc
+.ruff_cache/
+.coverage
+htmlcov/
+.pytest_cache/

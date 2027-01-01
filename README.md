@@ -49,24 +49,46 @@ A versão anterior está em [docs/prototipo.html](docs/prototipo.html). Seus dad
 
 ## Organização
 
-- `config/` reúne as configurações comuns, de desenvolvimento e de produção. As rotas da aplicação ficam em `obras/urls.py`.
-- `obras/models.py` define obras, propostas e recebimentos. As regras de entrada ficam em `obras/forms.py`. A emissão de versões e a anulação de lançamentos ficam em `obras/services.py`.
-- `obras/views/` separa contas, obras, propostas e relatórios. O painel e o CSV compartilham a seleção de registros por usuário.
-- `templates/` contém as páginas e o formulário de decisão do cliente. Os estilos, scripts e ilustrações ficam em `static/`. A fonte DM Sans é servida localmente com a [licença SIL OFL](static/fonts/DM-Sans-LICENSE.txt).
-- `obras/tests.py` e `obras/test_operations.py` cobrem as regras do servidor. O cenário de ponta a ponta fica em `checks/browser.py`.
+O projeto mantém uma aplicação Django, `obras`, com os mesmos nomes de tabelas e o histórico de migrações. Os módulos separam as tarefas de cada fluxo.
+
+| Pasta ou arquivo | Responsabilidade |
+| --- | --- |
+| `config/` | Configuração compartilhada, desenvolvimento, produção e rotas principais |
+| `obras/urls.py` e `obras/views/` | Rotas, autorização, requisições e respostas HTTP |
+| `obras/forms/` | Validação de entradas, valores em reais e imagens |
+| `obras/models/` | Contas, obras, propostas, ajustes, parcelas e movimentações |
+| `obras/queries.py` | Consultas de detalhes e relatórios em lote |
+| `obras/services/` | Emissão, decisões, pagamentos, relatórios, verificação por e-mail, Pix e assinaturas |
+| `templates/` | Páginas agrupadas por funcionalidade e componentes compartilhados |
+| `static/` | Estilos em `css/`, scripts em `js/`, ilustrações em `img/` e fontes em `fonts/` |
+| `obras/tests/` | Testes das regras de negócio, permissões e consultas |
+| `checks/` | Verificações de atualização, concorrência, backup e navegadores |
+| `deploy/` e `docs/` | Inicialização do servidor e guias de operação |
+
+A fonte DM Sans é servida localmente com a [licença SIL OFL](static/fonts/DM-Sans-LICENSE.txt).
+
+### Onde alterar uma regra
+
+- Para mudar como o cliente responde a uma proposta, veja `DecisionForm` em `forms/proposals.py`, `Proposal.can_decide` em `models/proposals.py` e `record_decision` em `services/decisions.py`, dentro de `obras/`. A view pública recebe o link e controla a transação.
+- Para alterar o saldo, mantenha o cálculo no modelo. O painel, o CSV e o Pix usam as mesmas propriedades. Em `obras/queries.py`, carregue apenas os campos que o relatório precisa. Atualize o teste de consultas em `obras/tests/test_reports.py` quando mudar o conjunto de dados.
+- Ao criar uma operação financeira, valide o acesso à obra antes de gravar. O decorador `atomic_post` inicia a transação antes de consultar o estado no SQLite. Aplique o mesmo cuidado ao processar um reenvio e cubra operações concorrentes em `checks/upgrade.py`.
+- Para mudar a interface, mantenha as regras de autorização no servidor. Carregue scripts específicos no bloco `scripts` da página. Os comportamentos compartilhados ficam em `static/js/app.js`.
 
 ## Testes
 
+Para rodar apenas a suíte da aplicação, execute `python manage.py test obras` com as dependências básicas. Para repetir a verificação do GitHub Actions, use o ambiente virtual ativo, Python 3.12 e Node.js LTS.
+
 ```sh
-python manage.py test
 python -m pip install -r requirements/dev.txt
 python -m playwright install chromium webkit
-python -m checks.upgrade
-python manage.py test obras checks.browser checks.test_backup
-LAYOUT_BROWSER=webkit python manage.py test checks.browser.BrowserWorkflow.test_responsive_layout
+python -m checks.verify --webkit
 ```
 
-`checks.upgrade` cria um arquivo SQLite temporário, verifica a migração com dados da versão anterior e testa gravações simultâneas. A suíte completa usa Chromium. O último comando repete o teste de layout no WebKit. A verificação cobre nove larguras de 320 a 1440 pixels, navegação por toque e teclado, formulários e valores extensos. O Django inicia um servidor temporário em uma porta livre e usa um banco de testes separado. Para usar um Chromium já instalado, configure a variável CHROMIUM com o caminho do executável.
+No Linux, use `python -m playwright install --with-deps chromium webkit` se faltarem bibliotecas do sistema. Para usar um Chromium já instalado, defina `CHROMIUM` com o caminho do executável. Sem `--webkit`, o comando executa todas as etapas até o Chromium.
+
+A verificação executa o Ruff, valida a sintaxe dos scripts, checa o Django e detecta migrações ausentes. O módulo `checks.upgrade` atualiza um banco SQLite temporário desde a primeira versão e simula recebimentos, devoluções e decisões simultâneas. A suíte também testa a restauração de backup e os fluxos de uso em um servidor temporário. O teste de layout cobre nove larguras de 320 a 1440 pixels, navegação por toque e teclado e textos extensos.
+
+Para formatar o Python, execute `python -m ruff format .`. As regras ficam em `pyproject.toml` e preservam as migrações existentes.
 
 ### Capturas do fluxo
 

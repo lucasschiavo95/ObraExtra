@@ -459,6 +459,7 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             expect(page.locator("#id_title")).to_be_visible()
             expect(page.locator(".errorlist")).to_have_count(0)
             page.locator("#model").select_option(label="Elétrica")
+            expect(page.locator("#id_title")).to_have_value("Novo ponto de tomada")
             page.locator("#id_labor").fill("0")
             page.locator("#id_materials").fill("0")
             page.get_by_role("button", name="Emitir proposta").tap()

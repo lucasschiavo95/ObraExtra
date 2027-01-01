@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+{% block scripts %}<script type="module" src="{% static 'js/proposal.js' %}"></script>{% endblock %}
+{% block content %}
+<section class="sheet workspace">
+    <a class="back" href="{% if old %}{% url 'detail' old.id %}{% else %}{% url 'job' job.id %}{% endif %}">← Voltar</a>
+    <h1>{% if old %}Revisar proposta #{{ old.id }}{% else %}Novo adicional{% endif %}</h1>
+    <p class="job-name">{{ job }} · {{ job.client }}</p>
+    {% if old.note %}<div class="decision">Observação do cliente<br>{{ old.note }}</div>{% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="split">
+            <section class="panel">
+                <h2>Detalhes do serviço</h2>
+                <label for="model">Modelo de serviço (opcional)</label>
+                <select id="model" disabled>
+                    <option value="">Escrever do zero</option>
+                    <option>Pintura</option><option>Elétrica</option><option>Hidráulica</option>
+                    <option>Alvenaria</option><option>Revestimentos</option>
+                </select>
+                {{ form.title.as_field_group }}
+                {{ form.description.as_field_group }}
+                <div class="pair">
+                    <div>{{ form.labor.as_field_group }}</div>
+                    <div>{{ form.materials.as_field_group }}</div>
+                </div>
+                <details {% if form.reason.errors or form.included.errors or form.excluded.errors or form.duration.errors or old %}open{% endif %} id="scope">
+                    <summary>Motivo, prazo e itens do serviço</summary>
+                    {{ form.reason.as_field_group }}
+                    {{ form.duration.as_field_group }}
+                    {{ form.included.as_field_group }}
+                    {{ form.excluded.as_field_group }}
+                </details>
+                <details {% if form.first_due.errors or form.parts.errors or form.valid_until.errors or form.terms.errors or old %}open{% endif %}>
+                    <summary>Validade e parcelamento</summary>
+                    {{ form.valid_until.as_field_group }}
+                    {{ form.terms.as_field_group }}
+                    <div class="pair">
+                        <div>{{ form.first_due.as_field_group }}</div>
+                        <div>{{ form.parts.as_field_group }}</div>
+                    </div>
+                    <small>Até 36 parcelas mensais. As primeiras recebem os centavos restantes. Sem data, o saldo fica sem vencimento.</small>
+                </details>
+                <details {% if form.client_email.errors or old.client_email %}open{% endif %}>
+                    <summary>Exigir código por e-mail</summary>
+                    <p>Opcional. Verifique seu e-mail em Minha conta antes de usar. Confira o endereço do cliente por um canal confiável. Quem tiver o link poderá ver a proposta.</p>
+                    {{ form.client_email.as_field_group }}
+                </details>
+            </section>
+            <section class="panel review">
+                <h2>Resumo da proposta</h2>
+                {% if user.business.name %}
+                    <small>Prestador · {{ user.business.name }}{% if user.business.contact %} · {{ user.business.contact }}{% endif %}</small>
+                {% else %}
+                    <p class="hint"><a href="{% url 'profile' %}">Preencha seu perfil</a> para incluir nome e contato na proposta.</p>
+                {% endif %}
+                {{ form.photos.as_field_group }}
+                {% if old %}<p>Sem novos arquivos, as fotos anteriores serão mantidas. Um novo envio substitui todas as fotos desta revisão.</p>{{ form.drop_photos.as_field_group }}{% endif %}
+                <h2 class="cost" aria-live="polite" id="sum"></h2>
+                <p>Confira os valores antes de emitir. Cada revisão gera um novo link.</p>
+                <button>Emitir proposta</button>
+            </section>
+        </div>
+    </form>
+</section>
+{% endblock %}

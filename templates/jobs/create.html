@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="sheet">
+    <a class="back" href="{% url 'dashboard' %}">← Voltar</a>
+    <h1>Nova obra</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.name.as_field_group }}
+        {{ form.client.as_field_group }}
+        {{ form.base.as_field_group }}
+        <p>Informe o valor combinado antes dos serviços adicionais.</p>
+        <button>Salvar obra</button>
+    </form>
+</section>
+{% endblock %}

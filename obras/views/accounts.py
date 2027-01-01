@@ -11,11 +11,16 @@ from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.cache import never_cache
 
-from ..forms import ProfileForm
+from ..forms.accounts import ProfileForm, RecoveryEmail, Signup
 from ..models import BusinessProfile, EmailVerification
-from ..verification import account_scope, consume, send_code, verified
+from ..services.verification import (
+    account_scope,
+    change_address,
+    consume,
+    send_code,
+    verified,
+)
 from .decorators import atomic_post
-from .recovery import Signup
 
 
 def auth(request, signup=False):
@@ -33,7 +38,7 @@ def auth(request, signup=False):
         if signup:
             invite(request, request.user)
         return redirect("dashboard")
-    return render(request, "auth.html", {"form": form, "signup": signup})
+    return render(request, "accounts/auth.html", {"form": form, "signup": signup})
 
 
 @login_required
@@ -58,12 +63,14 @@ def profile(request):
         )
         return redirect("profile")
     return render(
-        request, "profile.html", {"form": form, "verified": verified(request.user)}
+        request,
+        "accounts/profile.html",
+        {"form": form, "verified": verified(request.user)},
     )
 
 
 class ChangePassword(LoginRequiredMixin, PasswordChangeView):
-    template_name = "password.html"
+    template_name = "accounts/password.html"
     success_url = reverse_lazy("profile")
 
     def form_valid(self, form):
@@ -94,7 +101,31 @@ def verify_email(request):
         messages.error(
             request, "Código inválido, expirado ou sem tentativas restantes."
         )
-    return render(request, "verify_email.html")
+    return render(request, "accounts/verify_email.html")
+
+
+@login_required
+@never_cache
+def change_email(request):
+    form = RecoveryEmail(
+        request.POST if request.method == "POST" else None,
+        initial={"email": request.user.email},
+    )
+    if form.is_valid():
+        if request.user.check_password(form.cleaned_data["password"]):
+            user = request.user
+            address = form.cleaned_data["email"]
+            if address == user.email:
+                return redirect("profile" if verified(user) else "verify_email")
+            change_address(user, address)
+            transaction.on_commit(lambda: invite(request, user))
+            return redirect("verify_email")
+        form.add_error("password", "Senha incorreta.")
+    return render(
+        request,
+        "accounts/recovery.html",
+        dict(form=form, title="E-mail de recuperação", button="Salvar endereço"),
+    )
 
 
 def invite(request, user):

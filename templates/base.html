@@ -7,13 +7,14 @@
         <title>{% block title %}ObraExtra • Gestão de obras{% endblock %}</title>
         <meta name="theme-color" content="#153f35">
         <link rel="preload" as="font" type="font/woff2" crossorigin href="{% static 'fonts/dm-sans-latin-wght-normal.woff2' %}">
-        <link rel="stylesheet" href="{% static 'style.css' %}">
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
         {% if landing %}
             <meta name="description" content="Orce serviços extras, envie propostas por WhatsApp, registre aprovações e acompanhe o saldo de cada obra.">
-            <link rel="stylesheet" href="{% static 'landing.css' %}">
+            <link rel="stylesheet" href="{% static 'css/landing.css' %}">
         {% else %}<meta name="robots" content="noindex,nofollow">{% endif %}
         {% block styles %}{% endblock %}
-        <script defer src="{% static 'app.js' %}"></script>
+        <script defer src="{% static 'js/app.js' %}"></script>
+        {% block scripts %}{% endblock %}
     </head>
     <body{% if landing %} class="landing"{% endif %}>
         <a class="skip" href="#conteudo">Ir para o conteúdo</a>
@@ -26,7 +27,7 @@
                     </svg>ObraExtra</a>
                 {% if landing or user.is_authenticated and not public %}
                     {% if landing %}<a class="quick-login" href="{% url 'login' %}">Entrar</a>{% endif %}
-                    <button hidden id="menu" aria-expanded="false" aria-controls="links" class="plain">{% include "icon.html" with name="menu" %} Menu</button>
+                    <button hidden id="menu" aria-expanded="false" aria-controls="links" class="plain">{% include "components/icon.html" with name="menu" %} Menu</button>
                     <div id="links">
                         {% if landing %}
                             <a href="#como">Como funciona</a>

@@ -32,7 +32,7 @@ def parallel_posts(requests):
 def verify():
     from django.contrib.auth.models import User
 
-    from obras.models import Proposal
+    from obras.models import Adjustment, Proposal
 
     call_command("migrate", "obras", "0001", verbosity=0)
     old = (
@@ -74,6 +74,19 @@ def verify():
         )
     assert parallel_posts(attempts) == [200, 302]
     assert proposal.balance == 20
+    change = Adjustment.objects.create(
+        proposal=proposal,
+        original=100,
+        value=0,
+        reason="Cancelamento",
+        status=Adjustment.Status.ACCEPTED,
+    )
+    refunds = [
+        (client, url, dict(action="refund", change=change.pk, amount="80.00"))
+        for client, url, _ in attempts
+    ]
+    assert parallel_posts(refunds) == [302, 302]
+    assert proposal.refunds.get().value == 80 and proposal.paid == 0
     pending = Proposal.objects.create(
         job_id=job.pk, title="Outro", labor=15, materials=0
     )
@@ -87,7 +100,9 @@ def verify():
         "Aprovado",
         "Recusado",
     }
-    print("Migração, recebimentos concorrentes e decisão única verificados.")
+    print(
+        "Migração, recebimentos e devoluções concorrentes e decisão única verificados."
+    )
 
 
 if __name__ == "__main__":

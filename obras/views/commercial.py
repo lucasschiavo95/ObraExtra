@@ -8,15 +8,17 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .. import billing
 from ..models import Job, Subscription
+from ..services import billing
 from .reports import dashboard
 
 
 def home(request):
     if request.user.is_authenticated:
         return dashboard(request)
-    return render(request, "landing.html", dict(landing=True, **billing.plans()))
+    return render(
+        request, "commercial/landing.html", dict(landing=True, **billing.plans())
+    )
 
 
 @login_required
@@ -39,7 +41,7 @@ def plans(request):
             )
     return render(
         request,
-        "plans.html",
+        "commercial/plans.html",
         dict(
             account=account,
             count=Job.objects.filter(owner=request.user, archived=False).count(),

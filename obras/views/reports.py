@@ -5,6 +5,8 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from ..models import Job, Proposal
+from ..queries import financial_rows
+from ..services.reports import financial_summary
 
 
 def csv_response(rows):
@@ -31,23 +33,25 @@ def csv_response(rows):
     def safe(value):
         return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
 
-    for x in rows:
+    for proposal in rows:
         writer.writerow(
             [
-                safe(x.job.name),
-                safe(x.job.client),
-                safe(x.title),
-                x.label,
+                safe(proposal.job.name),
+                safe(proposal.job.client),
+                safe(proposal.title),
+                proposal.label,
                 *[
                     f"{v:.2f}".replace(".", ",")
                     for v in (
-                        x.net_total,
-                        x.paid,
-                        x.balance if x.status == "Aprovado" else 0,
-                        x.overdue,
-                        x.refund_due,
-                        x.total,
-                        x.returned,
+                        proposal.net_total,
+                        proposal.paid,
+                        proposal.balance
+                        if proposal.status == Proposal.Status.APPROVED
+                        else 0,
+                        proposal.overdue,
+                        proposal.refund_due,
+                        proposal.total,
+                        proposal.returned,
                     )
                 ],
             ]
@@ -55,46 +59,17 @@ def csv_response(rows):
     return response
 
 
-def financial_summary(rows, base):
-    pending = due = paid = approved = overdue = refund_due = 0
-    for x in rows:
-        if x.label == "Pendente":
-            pending += x.total
-        elif x.status == "Aprovado":
-            approved += x.net_total
-            overdue += x.overdue
-            refund_due += x.refund_due
-            due += x.balance
-            paid += x.paid
-    return dict(
-        base=base,
-        pending=pending,
-        due=due,
-        paid=paid,
-        approved=approved,
-        overdue=overdue,
-        refund_due=refund_due,
-        total=base + approved,
-    )
-
-
 @login_required
 def dashboard(request, pk=None, export=False):
     jobs = Job.objects.filter(owner=request.user).order_by("archived", "-id")
     job = get_object_or_404(jobs, pk=pk) if pk is not None else None
-    rows = (
-        Proposal.objects.filter(job__in=[job] if job else jobs.filter(archived=False))
-        .select_related("job")
-        .defer("confirmation")
-        .prefetch_related("payments", "adjustments", "refunds")
-        .order_by("-id")
-    )
+    rows = financial_rows([job] if job else jobs.filter(archived=False))
     if export:
         return csv_response(rows)
-    base = job.base if job else sum(x.base for x in jobs if not x.archived)
+    base = job.base if job else sum(item.base for item in jobs if not item.archived)
     return render(
         request,
-        "dashboard.html",
+        "jobs/dashboard.html",
         dict(
             jobs=jobs,
             job=job,
