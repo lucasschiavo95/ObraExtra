@@ -5,13 +5,16 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
 from django.core.cache import cache
+from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.cache import never_cache
 
 from ..forms import ProfileForm
-from ..models import BusinessProfile
+from ..models import BusinessProfile, EmailVerification
+from ..verification import account_scope, consume, send_code, verified
+from .decorators import atomic_post
 from .recovery import Signup
 
 
@@ -27,6 +30,8 @@ def auth(request, signup=False):
     form = Signup(data) if signup else AuthenticationForm(request, data)
     if form.is_valid():
         login(request, form.save() if signup else form.get_user())
+        if signup:
+            invite(request, request.user)
         return redirect("dashboard")
     return render(request, "auth.html", {"form": form, "signup": signup})
 
@@ -52,7 +57,9 @@ def profile(request):
             request, "Perfil salvo. Os dados aparecerão nas próximas propostas."
         )
         return redirect("profile")
-    return render(request, "profile.html", {"form": form})
+    return render(
+        request, "profile.html", {"form": form, "verified": verified(request.user)}
+    )
 
 
 class ChangePassword(LoginRequiredMixin, PasswordChangeView):
@@ -63,3 +70,41 @@ class ChangePassword(LoginRequiredMixin, PasswordChangeView):
         response = super().form_valid(form)
         messages.success(self.request, "Senha alterada.")
         return response
+
+
+@login_required
+@never_cache
+@atomic_post
+def verify_email(request):
+    if request.method == "POST":
+        user = request.user
+        if not user.email or verified(user):
+            return redirect("profile")
+        if request.POST.get("action") == "request":
+            transaction.on_commit(lambda: invite(request, user))
+            return redirect("verify_email")
+        if consume(
+            user.email, account_scope(user), request.POST.get("code", "").strip()
+        ):
+            EmailVerification.objects.update_or_create(
+                owner=user, defaults={"address": user.email}
+            )
+            messages.success(request, "E-mail verificado.")
+            return redirect("profile")
+        messages.error(
+            request, "Código inválido, expirado ou sem tentativas restantes."
+        )
+    return render(request, "verify_email.html")
+
+
+def invite(request, user):
+    error = send_code(
+        user.email, account_scope(user), "ObraExtra · Verifique seu e-mail"
+    )
+    if error:
+        messages.warning(request, error)
+    else:
+        messages.success(
+            request,
+            "Código enviado. Em Minha conta, confirme seu e-mail em até 10 minutos.",
+        )

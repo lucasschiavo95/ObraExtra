@@ -75,9 +75,9 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             g.goto(t.locator("#url").input_value())
             check(g)
             expect(g.locator(".issuer")).to_contain_text("Jardim Reformas")
-            fill(g, "Carla Mendes", "De acordo com o prazo.")
+            fill(g, "Carla Mendes")
             capture(g, "05-cliente")
-            click(g, "Aprovar proposta")
+            g.get_by_role("button", name="Aprovar sem alterações").click()
             g.wait_for_selector(".Aprovado")
             capture(g, "06-aprovacao")
             t.reload()
@@ -166,7 +166,7 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             t.locator("#id_password1").fill(password)
             t.locator("#id_password2").fill(password)
             t.get_by_role("button", name="Criar conta").click()
-            t.get_by_text("Minha conta").click()
+            t.get_by_role("link", name="Minha conta").click()
             t.locator("#id_name").fill("Jardim Reformas")
             t.locator("#id_pix_city").fill("Curitiba")
             t.locator("#id_pix_key").fill("teste@example.org")
@@ -203,7 +203,7 @@ class BrowserWorkflow(StaticLiveServerTestCase):
                 g.locator(selector).evaluate("img=>img.decode()")
             expect(g.locator("#pix")).to_have_count(0)
             g.locator("#id_signer").fill("Maria")
-            g.get_by_text("Aprovar proposta").click()
+            g.get_by_role("button", name="Aprovar sem alterações").click()
             g.locator(".pix img").evaluate("img=>img.decode()")
             self.assertIn("5406680.00", g.locator("#pix").input_value())
             self.assertTrue(g.evaluate("document.body.scrollWidth<=innerWidth"))
@@ -229,3 +229,123 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             t.get_by_role("button", name="Entrar").click()
             expect(t.locator(".item")).to_contain_text("Fachada")
             b.close()
+
+    def test_demo(self):
+        from obras.models import Job, Proposal
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            page = browser.new_page(viewport={"width": 1280, "height": 860})
+            page.set_default_timeout(4000)
+            page.goto(self.live_server_url)
+            page.get_by_text("Testar sem cadastro").click()
+            demo = page.locator("#demo")
+            page.locator("#quote button").click()
+            page.locator("#review").click()
+            expect(page.locator("#demo-state")).to_have_text("Revisão solicitada")
+            page.locator("#work").fill("400,25")
+            page.locator("#quote button").click()
+            expect(page.locator("#quote-total")).to_contain_text("1.250,50")
+            if folder := os.getenv("SCREENSHOTS"):
+                Path(folder).mkdir(exist_ok=True, parents=True)
+                demo.screenshot(path=Path(folder) / "13-demo.png")
+            page.locator("#approve").click()
+            expect(page.locator("#outstanding")).to_contain_text("1.250,50")
+            page.set_viewport_size({"width": 375, "height": 844})
+            page.locator("#receive button").click()
+            expect(page.locator("#outstanding")).to_contain_text("625,25")
+            if folder:
+                demo.screenshot(path=Path(folder) / "14-demo-celular.png")
+            self.assertTrue(page.evaluate("document.body.scrollWidth<=innerWidth"))
+            page.locator("#receive button").click()
+            expect(page.locator("#finished")).to_be_visible()
+            page.locator("#restart").click()
+            expect(page.locator("#quote")).to_be_visible()
+            for route in ["/privacidade/", "/termos/"]:
+                page.goto(self.live_server_url + route)
+                expect(page.locator("h1")).to_be_visible()
+            browser.close()
+        self.assertFalse(Job.objects.exists() or Proposal.objects.exists())
+
+    def test_change_and_refund(self):
+        import re
+
+        from django.contrib.auth.models import User
+        from django.core import mail
+
+        from obras.models import EmailVerification, Job
+
+        user = User.objects.create_user(
+            "clara", email="clara@example.org", password="Nova-senha!234"
+        )
+        EmailVerification.objects.create(owner=user, address=user.email)
+        job = Job.objects.create(
+            owner=user, name="Casa Jardim", client="Maria", base=15000
+        )
+        with sync_playwright() as p:
+            browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            owner = browser.new_page(viewport={"width": 390, "height": 810})
+            guest = browser.new_page(viewport={"width": 360, "height": 810})
+            for page in (owner, guest):
+                page.set_default_timeout(5000)
+                page.on("dialog", lambda d: d.accept())
+            owner.goto(self.live_server_url + "/entrar/")
+            owner.locator("#id_username").fill("clara")
+            owner.locator("#id_password").fill("Nova-senha!234")
+            owner.get_by_role("button", name="Entrar").click()
+            owner.wait_for_selector("#jobs")
+            owner.goto(self.live_server_url + f"/obra/{job.pk}/novo/")
+            owner.locator("#model").select_option(label="Pintura")
+            expect(owner.locator("#id_title")).to_have_value("Pintura de parede")
+            owner.locator("#id_labor").fill("350")
+            owner.locator("#id_materials").fill("150")
+            owner.get_by_text("Validade e parcelamento").click()
+            owner.locator("#id_first_due").fill("2025-03-31")
+            owner.locator("#id_parts").fill("2")
+            owner.get_by_text("Exigir código por e-mail").click()
+            owner.locator("#id_client_email").fill("maria@example.org")
+            owner.get_by_text("Emitir proposta").click()
+            guest.goto(owner.locator("#url").input_value())
+
+            def enter_code():
+                guest.get_by_role("button", name="Enviar código por e-mail").click()
+                expect(guest.locator("[role=status]")).to_contain_text("Código enviado")
+                guest.locator("#id_signer").fill("Maria")
+                guest.locator("#id_code").fill(
+                    re.search(r"confirmação: (\d{6})", mail.outbox[-1].body).group(1)
+                )
+
+            enter_code()
+            guest.get_by_role("button", name="Aprovar sem alterações").click()
+            with guest.expect_download() as download:
+                guest.get_by_text("↓ Baixar comprovante", exact=False).click()
+            self.assertIn("500,00", download.value.path().read_text())
+            owner.reload()
+            owner.locator("#id_method").select_option("Pix")
+            owner.locator("#id_value").fill("300")
+            owner.get_by_text("Registrar recebimento").click()
+            owner.get_by_text("Propor redução", exact=False).click()
+            owner.locator("#id_value").fill("200")
+            owner.locator("#id_reason").fill("Apenas a parede da sala será pintada.")
+            owner.get_by_text("Propor ajuste ao cliente").click()
+            owner.wait_for_selector("#url")
+            guest.reload()
+            expect(
+                guest.get_by_text("Aceitar ajuste para", exact=False)
+            ).to_be_visible()
+            if folder := os.getenv("SCREENSHOTS"):
+                Path(folder).mkdir(exist_ok=True, parents=True)
+                guest.screenshot(path=Path(folder) / "15-ajuste.png", full_page=True)
+            enter_code()
+            guest.get_by_text("Aceitar ajuste para", exact=False).click()
+            expect(guest.locator(".warning")).to_contain_text("100,00")
+            owner.reload()
+            owner.get_by_text("Registrar devolução de", exact=False).click()
+            expect(owner.locator(".Recebido")).to_be_visible()
+            guest.reload()
+            expect(guest.locator("body")).to_contain_text("Devolução registrada")
+            if folder:
+                guest.screenshot(path=Path(folder) / "16-devolucao.png", full_page=True)
+            for page in (guest, owner):
+                self.assertTrue(page.evaluate("document.body.scrollWidth<=innerWidth"))
+            browser.close()

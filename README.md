@@ -4,9 +4,12 @@ Gestão de serviços adicionais em obras. Cada profissional tem uma conta e uma 
 
 ## Recursos comerciais
 
-- Página pública em `/` para visitantes e painel para usuários autenticados.
+- Página pública com demonstração interativa em `/#demo` para visitantes e painel para usuários autenticados.
 - Logotipo e contato preservados por versão. Anexe até quatro fotos por proposta (JPEG, PNG ou WebP, 5 MB por arquivo).
-- Recuperação de senha por e-mail e inclusão de e-mail em contas antigas.
+- Decisão sem ressalvas, solicitação de revisão e recusa. Comprovante independente com imagens para novas aprovações.
+- Modelos de serviço, validade, parcelas mensais, atraso e lembrete manual pelo WhatsApp.
+- Redução e cancelamento por acordo, com controle de devoluções e exportação CSV.
+- Verificação e recuperação de conta por e-mail. Código opcional para respostas do cliente.
 - Pix direto ao prestador, com QR Code e código para copiar. Confirmação manual pelo extrato.
 - Plano Essencial de duas obras ativas e Profissional mensal com checkout, portal e webhooks da Stripe.
 
@@ -36,10 +39,11 @@ Para habilitar a consulta administrativa, execute `python manage.py createsuperu
 
 1. Cadastre uma obra com cliente e valor original. Use valores como 12500,50 ou R$ 12.500,50. Com separador de milhar, inclua os centavos.
 2. Emita um adicional com escopo, prazo, materiais e mão de obra. Confira a visualização antes de compartilhar. Links de localhost só funcionam no mesmo dispositivo.
-3. Envie o link por um canal confiável. Quem tem o link vê a proposta e o saldo atualizado. A primeira resposta encerra a decisão. As formas de pagamento ficam restritas ao profissional. O nome é autodeclarado, sem verificação de identidade ou assinatura certificada. Use **Trocar link** para invalidar o endereço anterior. Evite registrar links em logs de acesso.
-4. Revise propostas recusadas ou pendentes. Cada revisão preserva o registro anterior e substitui a versão pendente. Só valores aprovados entram no contrato atualizado.
+3. Envie o link por um canal confiável. Quem tem o link vê a proposta e o saldo atualizado. A primeira resposta encerra a decisão. As formas de pagamento ficam restritas ao profissional. O nome é autodeclarado. O código opcional comprova acesso à caixa de e-mail cadastrada. Isso não certifica a identidade civil. Use **Trocar link** para invalidar o endereço anterior. Evite registrar links em logs de acesso.
+4. Revise propostas recusadas, pendentes, expiradas ou com pedido de revisão. Cada revisão preserva o registro anterior e substitui a versão pendente. Só valores aprovados entram no contrato atualizado.
 5. Registre recebimentos parciais ou totais já realizados. Para corrigir um registro, abra **Anular lançamento**, informe o motivo e confirme. O sistema preserva o histórico e devolve o valor ao saldo. Registre o valor correto separadamente. Não há movimentação bancária. O motivo é interno. Para corrigir uma obra arquivada, primeiro reative-a. Use a impressão para salvar PDF e o CSV para conciliação. O CSV inclui todas as situações da obra selecionada ou das obras ativas, independentemente da busca.
-6. Arquive obras sem pendências. Elas continuam disponíveis no seletor.
+6. Para reduzir o total aprovado ou cancelar, proponha um ajuste e reenvie o mesmo link. O cliente deve aceitar a mudança. O comprovante original permanece disponível.
+7. Arquive obras sem pendências. Elas continuam disponíveis no seletor.
 
 A versão anterior está em [docs/prototipo.html](docs/prototipo.html). Seus dados ficam no navegador e não são importados automaticamente. Para preservar registros locais anteriores, mantenha o arquivo e o endereço originais.
 
@@ -58,15 +62,15 @@ python manage.py test
 python -m pip install -r requirements/dev.txt
 python -m playwright install chromium
 python -m checks.upgrade
-python manage.py test obras checks.browser
+python manage.py test obras checks.browser checks.test_backup
 ```
 
 `checks.upgrade` cria um arquivo SQLite temporário, verifica a migração com dados da versão anterior e testa gravações simultâneas. O último comando executa a suíte de servidor e navegador. O Django inicia um servidor temporário em uma porta livre e usa um banco de testes separado. Para usar um Chromium já instalado, configure a variável CHROMIUM com o caminho do executável.
 
 ### Capturas do fluxo
 
-Com o Chromium do Playwright instalado, execute `SCREENSHOTS=/tmp/telas python manage.py test checks.browser` em um terminal POSIX para salvar as 12 etapas com dados fictícios. O teste oculta o endereço privado nas imagens. Os pagamentos e dados de contato são fictícios. As respostas comerciais da Stripe são simuladas nos testes locais.
+Com o Chromium do Playwright instalado, execute `SCREENSHOTS=/tmp/telas python manage.py test checks.browser` em um terminal POSIX para salvar as 16 etapas com dados fictícios. O teste oculta o endereço privado nas imagens. Os pagamentos e dados de contato são fictícios. As respostas comerciais da Stripe são simuladas nos testes locais.
 
 ## Publicação
 
-Consulte o [guia de produção](docs/producao.md) para configurar HTTPS, persistência e Gunicorn.
+Veja [Como testar o piloto](docs/piloto.md). Consulte o [guia de produção](docs/producao.md) para configurar HTTPS, persistência e Gunicorn.

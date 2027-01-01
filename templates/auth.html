@@ -15,6 +15,7 @@
             {% if signup %}<h1>Crie sua conta</h1><p>Use um e-mail seu para recuperar o acesso.</p>{% else %}<h1>Boas-vindas</h1><p>Entre para acompanhar suas obras.</p>{% endif %}
             {{ form.as_p }}
             {% if not signup %}<a href="{% url 'password_reset' %}">Esqueci minha senha</a>{% endif %}
+            {% if signup %}<small>Ao criar a conta, você aceita os <a href="{% url 'terms' %}">termos de uso</a> e declara ter lido a <a href="{% url 'privacy' %}">política de privacidade</a>.</small>{% endif %}
             <button>{% if signup %}Criar conta{% else %}Entrar{% endif %}</button>
             {% if signup %}<p>Já tem uma conta? <a href="{% url 'login' %}">Entrar</a></p>{% else %}<p>Primeiro acesso? <a href="{% url 'signup' %}">Criar conta</a></p>{% endif %}
         </form>

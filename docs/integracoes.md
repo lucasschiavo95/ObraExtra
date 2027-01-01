@@ -11,9 +11,9 @@ O aplicativo roda como um serviço Python com um volume persistente. Uma página
 
 As configurações abaixo vêm do ambiente do processo. Não coloque senhas, chaves ou o arquivo do banco no Git. Consulte também [Produção](producao.md).
 
-## Recuperação de senha
+## Verificação de e-mail e recuperação de senha
 
-Configure `EMAIL_HOST`, `EMAIL_PORT` (587 com STARTTLS ou 465 com TLS), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` e `DEFAULT_FROM_EMAIL` com um remetente verificado. O serviço precisa permitir conexões SMTP de saída. Sem SMTP, o desenvolvimento usa o console e a produção informa indisponibilidade. As contas antigas usam **Minha conta → Editar e-mail** para cadastrar um endereço com a senha atual. Use um endereço sob seu controle. O cadastro não confirma a propriedade da caixa. O link de redefinição expira em uma hora e perde a validade depois da troca.
+Configure `EMAIL_HOST`, `EMAIL_PORT` (587 com STARTTLS ou 465 com TLS), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` e `DEFAULT_FROM_EMAIL` com um remetente verificado. O serviço precisa permitir conexões SMTP de saída. Sem SMTP, o desenvolvimento usa o console e a produção informa indisponibilidade. As contas antigas usam **Minha conta → Editar e-mail** para cadastrar um endereço com a senha atual. Use um endereço sob seu controle. O cadastro envia um código. Em **Minha conta → Verificar meu e-mail**, confirme o endereço para poder exigir códigos de clientes. A troca do e-mail invalida a verificação. Use apenas endereços de teste ao validar os fluxos. O link de redefinição expira em uma hora e perde a validade depois da troca.
 
 ## Pix das propostas
 

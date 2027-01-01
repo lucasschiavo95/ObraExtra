@@ -1,6 +1,6 @@
 <div class="screen">
     <h2>Link do cliente</h2>
-    <p>Quem tiver o link pode consultar a proposta e o saldo, e responder enquanto ela estiver pendente.</p>
+    <p>Quem tiver o link pode consultar a proposta e o saldo, e responder enquanto ela estiver pendente.{% if x.client_email %} A resposta exige o código enviado a {{ x.client_email }}.{% endif %}</p>
     <input readonly aria-label="Link do cliente" value="{{ link }}" id="url">
     <footer>
         <button id="copy">Copiar link</button>
@@ -8,7 +8,7 @@
         <a target="_blank" rel="noopener" href="{{ link }}">Visualizar ↗</a>
     </footer>
     {% if not x.revision and not x.job.archived %}
-        {% if x.status == "Pendente" or x.status == "Recusado" %}
+        {% if x.status == "Pendente" or x.status == "Recusado" or x.status == "Revisão" %}
             <a href="{% url 'revise' x.job_id x.id %}">Revisar proposta</a>
         {% endif %}
     {% endif %}

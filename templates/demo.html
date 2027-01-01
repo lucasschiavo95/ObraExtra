@@ -1,0 +1,59 @@
+<section class="segment" id="demo">
+    <small>DEMONSTRAÇÃO SEM CADASTRO</small>
+    <h2>Experimente os dois lados da proposta</h2>
+    <noscript>Ative o JavaScript para experimentar a demonstração.</noscript>
+    <div class="trial">
+        <div class="scenario">
+            <div class="line"><small>CASA JARDIM</small><b id="step">01 / 03</b></div>
+            <form id="quote">
+                <h3>Você é o profissional</h3>
+                <label for="service">Serviço adicional</label>
+                <select id="service">
+                    <option>Revestimento da suíte</option>
+                    <option>Pintura da fachada</option>
+                    <option>Novo ponto de tomada</option>
+                </select>
+                <div class="pair">
+                    <div><label for="work">Mão de obra (R$)</label><input id="work" inputmode="decimal" value="500,00" required></div>
+                    <div><label for="supplies">Materiais (R$)</label><input id="supplies" inputmode="decimal" value="850,25" required></div>
+                </div>
+                <button>Simular envio ao cliente →</button>
+            </form>
+            <div id="client-view" hidden>
+                <h3>Agora você é o cliente</h3>
+                <p>Confira a proposta recebida pelo link.</p>
+                <div class="cost">
+                    <b id="service-name"></b>
+                    <div class="line">Mão de obra <b id="labor-cost"></b></div>
+                    <div class="line">Materiais <b id="materials-cost"></b></div>
+                    <div class="line">Total <b id="quote-total"></b></div>
+                </div>
+                <button id="approve">Aprovar sem alterações</button>
+                <button class="plain" id="review">Pedir revisão</button>
+            </div>
+            <form id="receive" hidden>
+                <h3>De volta ao painel profissional</h3>
+                <p>Registre uma parte do valor para ver como o saldo muda.</p>
+                <label for="amount">Valor recebido (R$)</label>
+                <input id="amount" inputmode="decimal" required>
+                <button>Simular recebimento</button>
+            </form>
+            <div id="finished" hidden>
+                <h3>Tudo recebido!</h3>
+                <p>O profissional e o cliente já veem o saldo zerado.</p>
+                <a class="button" href="{% url 'signup' %}">Criar minha conta →</a>
+            </div>
+            <div role="alert" id="demo-error"></div>
+        </div>
+        <div class="ledger" aria-live="polite">
+            <small>PAINEL DO PROFISSIONAL</small>
+            <h3 id="demo-state">Em elaboração</h3>
+            <div class="line">Total aprovado <strong id="approved"></strong></div>
+            <div class="line">Recebido <strong id="paid"></strong></div>
+            <progress id="bar" aria-label="Recebimento simulado" value="0" max="1"></progress>
+            <div class="line">A receber <b id="outstanding"></b></div>
+            <button id="restart" class="plain">Recomeçar</button>
+        </div>
+    </div>
+    <small>Simulação local. Nenhum dado é salvo, nenhuma mensagem ou cobrança é enviada.</small>
+</section>

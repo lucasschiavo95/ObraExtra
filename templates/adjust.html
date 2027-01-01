@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load br %}
+{% block content %}
+<section class="sheet">
+    <a href="{% url 'detail' x.pk %}">← {{ x.title }}</a>
+    <h1>Redução ou cancelamento</h1>
+    <div class="cost">
+        <div class="line">Total em vigor <b>{{ x.net_total|br }}</b></div>
+        <div class="line">Recebido <b>{{ x.paid|br }}</b></div>
+    </div>
+    <p>Informe o novo valor total. Use zero para cancelar. A alteração só entra em vigor após o aceite do cliente pelo link. Até lá, o Pix e novos lançamentos ficam suspensos.</p>
+    <p>A redução abate as últimas parcelas primeiro. Se já recebeu a mais, devolva a diferença e registre a devolução após o aceite.</p>
+    <form method="post">{% csrf_token %}{{ form.as_p }}
+        <button>Propor ajuste ao cliente</button>
+    </form>
+</section>
+{% endblock %}

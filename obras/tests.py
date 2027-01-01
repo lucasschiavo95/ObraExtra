@@ -126,7 +126,9 @@ class Workflow(TestCase):
         self.assertContains(self.client.get("/relatorio/"), "'=1+2")
 
     def test_public_input_is_escaped(self):
-        self.guest.post(self.link, dict(self.decision, note="<b>texto</b>"))
+        self.guest.post(
+            self.link, dict(self.decision, action="Revisão", note="<b>texto</b>")
+        )
         self.assertContains(self.client.get(self.detail), "&lt;b&gt;texto&lt;/b&gt;")
 
     def test_revision_cannot_replace_approved(self):

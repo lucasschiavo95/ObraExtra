@@ -41,6 +41,19 @@ def void_receipt(*, owner, proposal_id, payment_id, reason):
     reason = reason.strip()
     if not reason:
         raise ValueError("Informe o motivo da anulação.")
+    payment = (
+        Payment.objects.filter(
+            pk=payment_id, proposal_id=proposal_id, proposal__job__owner=owner
+        )
+        .select_related("proposal")
+        .first()
+    )
+    if (
+        not payment
+        or payment.proposal.pending_change
+        or payment.proposal.paid < payment.value
+    ):
+        return False
     updated = Payment.objects.filter(
         pk=payment_id,
         proposal_id=proposal_id,

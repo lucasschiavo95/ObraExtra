@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 from django.views.generic import TemplateView
@@ -5,6 +6,7 @@ from django.views.generic import TemplateView
 from obras.views import (
     accounts,
     commercial,
+    decisions,
     images,
     jobs,
     payments,
@@ -14,6 +16,22 @@ from obras.views import (
 )
 
 urlpatterns = [
+    path(
+        "privacidade/",
+        TemplateView.as_view(
+            template_name="privacy.html",
+            extra_context={
+                "operator": settings.SERVICE_OPERATOR,
+                "contact": settings.PRIVACY_CONTACT,
+            },
+        ),
+        name="privacy",
+    ),
+    path("termos/", TemplateView.as_view(template_name="terms.html"), name="terms"),
+    path("conta/verificar/", accounts.verify_email, name="verify_email"),
+    path("adicional/<int:pk>/ajuste/", proposals.adjust, name="adjust"),
+    path("p/<str:code>/codigo/", decisions.request_code, name="request_code"),
+    path("p/<str:code>/comprovante/", decisions.confirmation, name="confirmation"),
     path("conta/email/", recovery.change_email, name="change_email"),
     path("recuperar/", recovery.ResetRequest.as_view(), name="password_reset"),
     path(
@@ -65,7 +83,7 @@ urlpatterns = [
     path("obra/<int:job_id>/novo/", proposals.create, name="new_extra"),
     path("obra/<int:job_id>/revisar/<int:previous>/", proposals.create, name="revise"),
     path("adicional/<int:pk>/", proposals.detail, name="detail"),
-    path("p/<str:code>/", proposals.public, name="public"),
+    path("p/<str:code>/", decisions.public, name="public"),
     path("relatorio/", reports.dashboard, {"export": True}, name="report"),
     path("relatorio/<int:pk>/", reports.dashboard, {"export": True}, name="job_report"),
 ]

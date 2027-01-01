@@ -4,6 +4,9 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils import timezone
+
+from .schedule import installments
 
 
 def token():
@@ -64,7 +67,17 @@ class Proposal(models.Model):
     issuer = models.CharField("Prestador", max_length=100, blank=True)
     contact = models.CharField("Contato comercial", max_length=120, blank=True)
     title = models.CharField("Serviço", max_length=120)
-    description = models.TextField("Escopo, prazo e condições", max_length=2000)
+    description = models.TextField("Descrição do serviço", max_length=2000)
+    reason = models.CharField("Motivo do adicional", max_length=300, blank=True)
+    duration = models.CharField("Prazo adicional", max_length=100, blank=True)
+    included = models.CharField("Itens incluídos", max_length=500, blank=True)
+    excluded = models.CharField("Itens excluídos", max_length=500, blank=True)
+    terms = models.CharField("Condições de pagamento", max_length=300, blank=True)
+    valid_until = models.DateField("Válida até", null=True, blank=True)
+    first_due = models.DateField("Primeiro vencimento", null=True, blank=True)
+    parts = models.PositiveSmallIntegerField("Parcelas mensais", default=1, blank=True)
+    client_email = models.EmailField("E-mail do cliente para exigir código", blank=True)
+    confirmation = models.TextField(blank=True, editable=False)
     labor = amount("Mão de obra (R$)")
     materials = amount("Materiais (R$)")
     created = models.DateTimeField("Data de registro", auto_now_add=True)
@@ -83,16 +96,70 @@ class Proposal(models.Model):
 
     @property
     def paid(self):
-        return sum(
-            (p.value for p in self.payments.all() if not p.voided_at), Decimal("0.00")
+        return (
+            sum(
+                (p.value for p in self.payments.all() if not p.voided_at),
+                Decimal("0.00"),
+            )
+            - self.returned
         )
 
     @property
+    def accepted(self):
+        return [a for a in self.adjustments.all() if a.status == "Aceito"]
+
+    @property
+    def last_accepted(self):
+        accepted = self.accepted
+        return accepted[-1] if accepted else None
+
+    @property
+    def pending_change(self):
+        return next((a for a in self.adjustments.all() if a.status == "Pendente"), None)
+
+    @property
+    def net_total(self):
+        change = self.last_accepted
+        return change.value if change else self.total
+
+    @property
+    def returned(self):
+        return sum((r.value for r in self.refunds.all()), Decimal("0.00"))
+
+    @property
     def balance(self):
-        return self.total - self.paid
+        return max(self.net_total - self.paid, 0)
+
+    @property
+    def refund_due(self):
+        return max(self.paid - self.net_total, 0)
+
+    @property
+    def schedule(self):
+        return installments(self)
+
+    @property
+    def overdue(self):
+        if self.status != "Aprovado":
+            return 0
+        return sum(part.remaining for part in self.schedule if part.late)
+
+    @property
+    def expired(self):
+        return (
+            self.status == "Pendente"
+            and self.valid_until
+            and self.valid_until < timezone.localdate()
+        )
 
     @property
     def label(self):
+        if self.expired:
+            return "Expirado"
+        if self.refund_due:
+            return "A devolver"
+        if self.status == "Aprovado" and not self.net_total:
+            return "Cancelado"
         if self.status == "Aprovado" and not self.balance:
             return "Recebido"
         return self.status
@@ -173,3 +240,61 @@ class Subscription(models.Model):
             and self.valid_until
             and self.valid_until > timezone.now()
         )
+
+
+class Adjustment(models.Model):
+    proposal = models.ForeignKey(
+        Proposal, related_name="adjustments", on_delete=models.PROTECT
+    )
+    original = models.DecimalField(max_digits=13, decimal_places=2)
+    value = models.DecimalField("Novo total (R$)", max_digits=13, decimal_places=2)
+    reason = models.CharField("Motivo e alterações combinadas", max_length=500)
+    created = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=12, default="Pendente")
+    decided = models.DateTimeField(null=True)
+    signer = models.CharField(max_length=120, blank=True)
+
+    class Meta:
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["proposal"],
+                condition=models.Q(status="Pendente"),
+                name="single_pending_change",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(value__gte=0, value__lt=models.F("original")),
+                name="lower_total",
+            ),
+        ]
+
+
+class Refund(models.Model):
+    proposal = models.ForeignKey(
+        Proposal, related_name="refunds", on_delete=models.PROTECT
+    )
+    value = models.DecimalField(max_digits=13, decimal_places=2)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(value__gt=0), name="positive_refund"
+            )
+        ]
+
+
+class EmailVerification(models.Model):
+    owner = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="verification"
+    )
+    address = models.EmailField()
+    verified = models.DateTimeField(auto_now=True)
+
+
+class EmailCode(models.Model):
+    destination = models.CharField(unique=True, max_length=64)
+    purpose = models.CharField(max_length=64)
+    digest = models.CharField(max_length=64)
+    sent = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)

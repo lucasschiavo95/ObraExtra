@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="sheet">
+    <small>OBRAEXTRA · VERSÃO 1</small>
+    <h1>Política de privacidade</h1>
+    {% if operator and contact %}
+        <p>Responsável pela plataforma · {{ operator }} · <a href="mailto:{{ contact }}">{{ contact }}</a></p>
+    {% else %}
+        <p class="warning">Versão de teste. O responsável e o canal de privacidade desta instalação ainda não foram configurados. Use somente dados fictícios.</p>
+    {% endif %}
+    <h2>Quais dados usamos e por quê</h2>
+    <p>Usamos usuário, senha protegida por hash, e-mail, dados profissionais e registros de assinatura para autenticar, recuperar o acesso e prestar o serviço contratado. Cookies de sessão e de proteção de formulários são necessários para a segurança.</p>
+    <p>O profissional escolhe os dados da obra, o cliente, fotos, condições, contato e eventual chave Pix. Ele é responsável por definir a finalidade e a base legal desse cadastro e informar o cliente. Processamos esses dados para disponibilizar propostas e registrar a execução dos acordos. Evite documentos pessoais, imagens de terceiros e endereços desnecessários.</p>
+    <h2>Quem tem acesso</h2>
+    <p>Quem possui o link privado vê a proposta, as imagens, o histórico de decisões, os nomes declarados, as datas, os saldos e, quando aplicável, a chave Pix. O código opcional protege a resposta. O profissional pode substituir o link. Arquivos salvos por terceiros permanecem com eles.</p>
+    <p>A infraestrutura e o serviço de e-mail processam dados necessários à operação. A Stripe administra assinaturas quando habilitadas. Ao abrir o WhatsApp, o texto preparado é encaminhado ao aplicativo. Esses fornecedores podem processar dados em outros países. O ObraExtra não pede a senha do seu banco.</p>
+    <h2>Guarda e direitos</h2>
+    <p>Arquivar uma obra mantém o histórico. Os registros permanecem no banco enquanto necessários ao serviço e podem ser conservados para obrigações legais ou exercício de direitos. As cópias de segurança seguem o ciclo de retenção do operador. Códigos de confirmação expiram após 10 minutos.</p>
+    <p>Para pedir acesso, correção, informações sobre compartilhamento, portabilidade ou exclusão, procure o profissional responsável pela obra ou o operador da plataforma. Podemos confirmar a titularidade antes de atender. Não envie senhas, códigos ou links privados.</p>
+    {% if contact %}<a href="mailto:{{ contact }}">Solicitar atendimento sobre meus dados</a>{% endif %}
+</section>
+{% endblock %}

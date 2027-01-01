@@ -8,6 +8,8 @@ import sys
 def main():
     """Run administrative tasks."""
     environment = "production" if os.getenv("DEBUG") == "0" else "development"
+    if sys.argv[1:2] == ["test"]:
+        environment = "testing"
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", f"config.settings.{environment}")
     try:
         from django.core.management import execute_from_command_line

@@ -26,6 +26,9 @@
             <article>A receber<b>{{ due|br }}</b></article>
             <article>Recebido<b>{{ paid|br }}</b></article>
         </div>
+        {% if overdue or refund_due %}
+            <p class="warning">Vencido · {{ overdue|br }} &nbsp; / &nbsp; A devolver · {{ refund_due|br }}</p>
+        {% endif %}
         <section class="panel">
             <div class="line">
                 <h2>Serviços adicionais</h2>
@@ -40,6 +43,9 @@
                         <option>Pendente</option>
                         <option>Aprovado</option>
                         <option>Recebido</option>
+                        <option>Revisão</option>
+                        <option>Expirado</option>
+                        <option>A devolver</option>
                         <option>Recusado</option>
                         <option>Cancelado</option>
                         <option>Substituído</option>
@@ -52,7 +58,7 @@
                             <small>#{{ x.id }} · {{ x.job }} · {{ x.job.client }} · {{ x.created|date:"d/m/Y" }}</small>
                         </div>
                         <span class="pill {{ x.label }}">{{ x.label }}</span>
-                        <b>{{ x.total|br }}{% if x.label == "Aprovado" and x.paid %}<small>Faltam {{ x.balance|br }}</small>{% endif %}</b>
+                        <b>{{ x.net_total|br }}{% if x.overdue %}<small class="late">{{ x.overdue|br }} em atraso</small>{% endif %}{% if x.refund_due %}<small>Devolver {{ x.refund_due|br }}</small>{% endif %}{% if x.pending_change %}<small>Ajuste pendente</small>{% endif %}{% if x.label == "Aprovado" and x.paid %}<small>Faltam {{ x.balance|br }}</small>{% endif %}</b>
                         <span>›</span>
                     </a>
                 {% endfor %}

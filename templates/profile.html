@@ -24,6 +24,7 @@
     <h2>Minha conta</h2>
     <p>Usuário · {{ user.username }}</p>
     <p>{{ user.email|default:"Sem e-mail de recuperação" }} · <a href="{% url 'change_email' %}">Editar e-mail</a></p>
+    {% if verified %}<p>✓ E-mail verificado</p>{% elif user.email %}<p><a href="{% url 'verify_email' %}">Verificar meu e-mail →</a></p>{% endif %}
     <p><a href="{% url 'plans' %}">Minha assinatura →</a></p>
     <a href="{% url 'password' %}">Alterar senha</a>
     {% if user.is_staff and user.is_superuser %}

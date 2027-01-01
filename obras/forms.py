@@ -1,6 +1,7 @@
 import re
 
 from django import forms
+from django.utils import timezone
 
 from .media import PhotosField, normalize
 from .models import BusinessProfile, Job, Payment, Proposal
@@ -50,11 +51,59 @@ class ExtraForm(BRForm):
     class Meta:
         model = Proposal
         field_classes = {"labor": CurrencyField, "materials": CurrencyField}
-        fields = ["title", "description", "labor", "materials"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 4})}
+        fields = [
+            "title",
+            "description",
+            "labor",
+            "materials",
+            "reason",
+            "duration",
+            "included",
+            "excluded",
+            "terms",
+            "valid_until",
+            "first_due",
+            "parts",
+            "client_email",
+        ]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "valid_until": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "first_due": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "parts": forms.NumberInput(attrs={"min": 1, "max": 36}),
+        }
+
+    def clean_parts(self):
+        parts = self.cleaned_data.get("parts")
+        if parts is None:
+            return 1
+        if not 1 <= parts <= 36:
+            raise forms.ValidationError("Escolha de 1 a 36 parcelas.")
+        return parts
+
+    def clean_valid_until(self):
+        date = self.cleaned_data.get("valid_until")
+        if date and date < timezone.localdate():
+            raise forms.ValidationError("Escolha hoje ou uma data futura.")
+        return date
+
+    def clean_first_due(self):
+        date = self.cleaned_data.get("first_due")
+        if date and date.year > 9996:
+            raise forms.ValidationError("Data fora do intervalo.")
+        return date
 
     def clean(self):
         data = super().clean()
+        count = data.get("parts", 1)
+        if count > 1 and not data.get("first_due"):
+            self.add_error("first_due", "Informe quando vence a primeira parcela.")
+        if (
+            "labor" in data
+            and "materials" in data
+            and (data["labor"] + data["materials"]) * 100 < count
+        ):
+            self.add_error("parts", "Cada parcela precisa ter pelo menos um centavo.")
         if data.get("labor") == data.get("materials") == 0:
             raise forms.ValidationError("Informe um valor maior que zero.")
         return data
@@ -81,12 +130,55 @@ class PaymentForm(BRForm):
 
 class Decision(forms.Form):
     signer = forms.CharField(label="Nome completo", max_length=120)
+    code = forms.RegexField(
+        r"^[0-9]{6}$",
+        label="Código de seis dígitos",
+        required=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "inputmode": "numeric",
+                "autocomplete": "one-time-code",
+                "maxlength": 6,
+            }
+        ),
+    )
     note = forms.CharField(
-        label="Observação ou alteração solicitada", required=False, max_length=500
+        label="O que deseja mudar ou por que recusou?", required=False, max_length=500
     )
     action = forms.ChoiceField(
-        choices=[("Aprovado", "Aprovar"), ("Recusado", "Recusar")],
+        choices=[
+            ("Aprovado", "Aprovar sem alterações"),
+            ("Revisão", "Solicitar revisão"),
+            ("Recusado", "Recusar"),
+        ],
         widget=forms.HiddenInput,
+    )
+
+    def clean(self):
+        data = super().clean()
+        if data.get("action") == "Aprovado" and data.get("note"):
+            self.add_error(
+                "note",
+                "Para aprovar sem alterações, retire a observação. Se houver condições, solicite revisão.",
+            )
+        if data.get("action") == "Revisão" and not data.get("note"):
+            self.add_error("note", "Explique o que deve mudar.")
+        return data
+
+
+class AdjustmentForm(forms.Form):
+    value = CurrencyField(
+        label="Novo total (R$)",
+        min_value=0,
+        max_digits=13,
+        decimal_places=2,
+        localize=True,
+        widget=forms.TextInput(attrs={"inputmode": "decimal"}),
+    )
+    reason = forms.CharField(
+        label="Motivo e alterações combinadas",
+        max_length=500,
+        widget=forms.Textarea(attrs={"rows": 3}),
     )
 
 

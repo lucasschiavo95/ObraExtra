@@ -13,7 +13,19 @@ def csv_response(rows):
     response.write("\ufeff")
     writer = csv.writer(response, delimiter=";")
     writer.writerow(
-        ["Obra", "Cliente", "Serviço", "Situação", "Total", "Recebido", "A receber"]
+        [
+            "Obra",
+            "Cliente",
+            "Serviço",
+            "Situação",
+            "Total",
+            "Recebido",
+            "A receber",
+            "Vencido",
+            "A devolver",
+            "Total original",
+            "Devolvido",
+        ]
     )
 
     def safe(value):
@@ -29,9 +41,13 @@ def csv_response(rows):
                 *[
                     f"{v:.2f}".replace(".", ",")
                     for v in (
-                        x.total,
+                        x.net_total,
                         x.paid,
                         x.balance if x.status == "Aprovado" else 0,
+                        x.overdue,
+                        x.refund_due,
+                        x.total,
+                        x.returned,
                     )
                 ],
             ]
@@ -40,11 +56,14 @@ def csv_response(rows):
 
 
 def financial_summary(rows, base):
-    pending = due = paid = 0
+    pending = due = paid = approved = overdue = refund_due = 0
     for x in rows:
-        if x.status == "Pendente":
+        if x.label == "Pendente":
             pending += x.total
         elif x.status == "Aprovado":
+            approved += x.net_total
+            overdue += x.overdue
+            refund_due += x.refund_due
             due += x.balance
             paid += x.paid
     return dict(
@@ -52,8 +71,10 @@ def financial_summary(rows, base):
         pending=pending,
         due=due,
         paid=paid,
-        approved=due + paid,
-        total=base + due + paid,
+        approved=approved,
+        overdue=overdue,
+        refund_due=refund_due,
+        total=base + approved,
     )
 
 
@@ -64,7 +85,8 @@ def dashboard(request, pk=None, export=False):
     rows = (
         Proposal.objects.filter(job__in=[job] if job else jobs.filter(archived=False))
         .select_related("job")
-        .prefetch_related("payments")
+        .defer("confirmation")
+        .prefetch_related("payments", "adjustments", "refunds")
         .order_by("-id")
     )
     if export:

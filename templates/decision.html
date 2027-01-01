@@ -1,10 +1,34 @@
-{% if x.status == "Pendente" %}
-    <form method="post" class="screen">{% csrf_token %}{{ form.non_field_errors }}{{ form.action.errors }}{{ form.signer.as_field_group }}{{ form.note.as_field_group }}
-        <p>Ao aprovar, você concorda com o serviço e o valor descritos acima. Seu nome e a data serão registrados.</p>
-        <button name="action"
-                value="Aprovado"
-                data-confirm="Confirmar a aprovação desta proposta?">Aprovar proposta</button>
-        <button class="plain"
-                name="action"
-                value="Recusado"
-                data-confirm="Recusar esta proposta?">Recusar</button></form>{% endif %}
+{% load br l10n %}
+{% if can_decide %}
+    <section id="resposta" class="screen">
+        <h2>{% if x.pending_change %}Resposta ao ajuste{% else %}Sua decisão{% endif %}</h2>
+        {% if x.client_email %}
+            <form method="post" action="{% url 'request_code' x.token %}">{% csrf_token %}
+                <p>Solicite o código no e-mail já cadastrado pelo prestador. Ele vale por 10 minutos.</p>
+                <button class="plain">Enviar código por e-mail</button>
+                {% if request.GET.envio == 'ok' %}<p role="status">Código enviado. Verifique sua caixa de entrada.</p>
+                {% elif request.GET.envio == 'erro' %}<p class="warning">Aguarde um minuto entre envios. Se o problema continuar, fale com o prestador.</p>{% endif %}
+            </form>
+        {% endif %}
+        <form method="post">{% csrf_token %}
+            {{ form.non_field_errors }}{{ form.action.errors }}{{ form.signer.as_field_group }}
+            {% if x.client_email %}{{ form.code.as_field_group }}{% endif %}
+            <small>Seu nome e a data ficarão registrados.</small>
+            {% if x.pending_change %}
+                <input type="hidden" name="change" value="{{ x.pending_change.pk|unlocalize }}">
+                <button name="action" value="Aceito" data-confirm="Aceitar o novo total de {{ x.pending_change.value|br }}?">Aceitar ajuste para {{ x.pending_change.value|br }}</button>
+                <button class="plain" name="action" value="Rejeitado" data-confirm="Manter o valor atual?">Recusar ajuste</button>
+            {% else %}
+                <button name="action" value="Aprovado" data-confirm="Confirmar serviço, prazo e valor integral de {{ x.total|br }} sem alterações?">Aprovar sem alterações · {{ x.total|br }}</button>
+                <details {% if form.note.errors or form.note.value %}open{% endif %}>
+                    <summary>Solicitar revisão ou recusar</summary>
+                    {{ form.note.as_field_group }}
+                    <button name="action" value="Revisão" data-confirm="Enviar pedido de revisão ao prestador?">Solicitar revisão</button>
+                    <button class="plain" name="action" value="Recusado" data-confirm="Recusar esta proposta?">Recusar</button>
+                </details>
+            {% endif %}
+        </form>
+    </section>
+{% elif x.expired %}
+    <p class="warning">Prazo de resposta encerrado. Peça uma nova versão ao prestador.</p>
+{% endif %}

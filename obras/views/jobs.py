@@ -34,8 +34,10 @@ def create(request):
 def archive(request, pk):
     job = get_object_or_404(Job, pk=pk, owner=request.user)
     if not job.archived and any(
-        x.label in ["Pendente", "Aprovado"]
-        for x in job.extras.prefetch_related("payments")
+        x.label in ["Pendente", "Aprovado", "A devolver"] or x.pending_change
+        for x in job.extras.defer("confirmation").prefetch_related(
+            "payments", "adjustments", "refunds"
+        )
     ):
         messages.error(
             request, "Resolva propostas e recebimentos pendentes antes de arquivar."

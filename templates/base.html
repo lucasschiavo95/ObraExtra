@@ -39,6 +39,10 @@
         <main>
             {% if not public %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
             {% block content %}{% endblock %}
+            <footer class="screen policies">
+                <a href="{% url 'privacy' %}">Privacidade</a>
+                <a href="{% url 'terms' %}">Termos de uso</a>
+            </footer>
         </main>
     </body>
 </html>

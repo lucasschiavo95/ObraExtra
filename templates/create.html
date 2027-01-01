@@ -16,12 +16,40 @@
         {% csrf_token %}
         {{ form.non_field_errors }}
         {% if job %}
+            <label for="model">Modelo de serviço (opcional)</label>
+            <select id="model">
+                <option value="">Escrever do zero</option>
+                <option>Pintura</option><option>Elétrica</option><option>Hidráulica</option>
+                <option>Alvenaria</option><option>Revestimentos</option>
+            </select>
             {{ form.title.as_field_group }}
             {{ form.description.as_field_group }}
             <div class="pair">
                 <div>{{ form.labor.as_field_group }}</div>
                 <div>{{ form.materials.as_field_group }}</div>
             </div>
+            <details {% if form.reason.errors or form.included.errors or form.excluded.errors or form.duration.errors or old %}open{% endif %} id="scope">
+                <summary>Motivo, prazo e itens do serviço</summary>
+                {{ form.reason.as_field_group }}
+                {{ form.duration.as_field_group }}
+                {{ form.included.as_field_group }}
+                {{ form.excluded.as_field_group }}
+            </details>
+            <details {% if form.first_due.errors or form.parts.errors or form.valid_until.errors or form.terms.errors or old %}open{% endif %}>
+                <summary>Validade e parcelamento</summary>
+                {{ form.valid_until.as_field_group }}
+                {{ form.terms.as_field_group }}
+                <div class="pair">
+                    <div>{{ form.first_due.as_field_group }}</div>
+                    <div>{{ form.parts.as_field_group }}</div>
+                </div>
+                <small>Até 36 parcelas mensais. As primeiras recebem os centavos restantes. Sem data, o saldo fica sem vencimento.</small>
+            </details>
+            <details {% if form.client_email.errors or old.client_email %}open{% endif %}>
+                <summary>Exigir código por e-mail</summary>
+                <p>Opcional. Verifique seu e-mail em Minha conta antes de usar. Confira o endereço do cliente por um canal confiável. Quem tiver o link poderá ver a proposta.</p>
+                {{ form.client_email.as_field_group }}
+            </details>
             {{ form.photos.as_field_group }}
             {% if old %}<p>Sem novos arquivos, as fotos anteriores serão mantidas. Um novo envio substitui todas as fotos desta revisão.</p>{{ form.drop_photos.as_field_group }}{% endif %}
             <h2 class="cost" aria-live="polite" id="sum"></h2>

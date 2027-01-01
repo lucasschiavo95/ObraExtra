@@ -52,3 +52,23 @@ el('reset')?.addEventListener('click', () => {
   filter();
   el('search').focus();
 });
+
+const models = {
+  Pintura: ['Pintura de parede', 'Preparar a superfície e aplicar duas demãos de tinta.', 'Lixamento leve e proteção do piso', 'Tratamento de infiltrações'],
+  Elétrica: ['Novo ponto de tomada', 'Instalar tomada adicional e testar o funcionamento.', 'Cabeamento, tomada e espelho', 'Mudanças no quadro de distribuição'],
+  Hidráulica: ['Novo ponto de água', 'Estender a tubulação de água fria e testar a vedação.', 'Conexões e fechamento do rasgo', 'Metais e acabamento final'],
+  Alvenaria: ['Divisória de alvenaria', 'Executar parede de vedação no local combinado.', 'Assentamento e reboco', 'Pintura e instalações elétricas'],
+  Revestimentos: ['Instalação de revestimento', 'Assentar e rejuntar placas na área definida.', 'Cortes e limpeza final', 'Retirada do piso antigo e nivelamento']
+};
+el('model')?.addEventListener('change', event => {
+  const choice = models[event.target.value];
+  if (!choice) return;
+  const fields = ['title', 'description', 'included', 'excluded'].map(name => el('id_' + name));
+  if (fields.some(input => input.value) && !confirm('Substituir serviço, descrição e itens pelo modelo?')) {
+    event.target.value = '';
+    return;
+  }
+  fields.forEach((input, i) => input.value = choice[i]);
+  el('scope').open = true;
+  el('id_title').focus();
+});

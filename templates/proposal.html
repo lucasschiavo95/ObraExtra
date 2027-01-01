@@ -7,46 +7,18 @@
         <small>PROPOSTA #{{ x.id }} · {{ x.created|date:"d/m/Y" }}</small>
         <span class="pill {{ x.label }}">{{ x.label }}</span>
     </div>
-    {% for image in images %}
-        {% if not image.position %}<img class="business-logo" src="{% url 'attachment' x.token 0 %}" alt="Logotipo de {{ x.issuer }}">{% endif %}
-    {% endfor %}
-    {% if x.issuer %}
-        <div class="issuer">
-            <small>PRESTADOR</small>
-            <strong>{{ x.issuer }}</strong>
-            {% if x.contact %}<small>{{ x.contact }}</small>{% endif %}
-        </div>
+    {% include "scope.html" %}
+    {% if x.has_proof %}
+        <p class="screen"><a href="{% url 'confirmation' x.token %}">↓ Baixar comprovante da aprovação original</a></p>
     {% endif %}
-    <h1>{{ x.title }}</h1>
-    <p>{{ x.job }} · {{ x.job.client }}</p>
-    <div>{{ x.description|linebreaksbr }}</div>
-    <div class="gallery">
-        {% for image in images %}
-            {% if image.position %}
-                <a href="{% url 'attachment' x.token image.position %}" target="_blank" rel="noopener">
-                    <img src="{% url 'attachment' x.token image.position %}" alt="Foto {{ image.position }} do serviço">
-                </a>
-            {% endif %}
-        {% endfor %}
-    </div>
-    <div class="cost">
-        <div class="line">Mão de obra <b>{{ x.labor|br }}</b></div>
-        <div class="line">Materiais <b>{{ x.materials|br }}</b></div>
-        <h2 class="line">Total <b>{{ x.total|br }}</b></h2>
-    </div>
-    {% if x.decided %}
-        <div class="decision">
-            <b>{{ x.status }}{% if x.signer %} por {{ x.signer }}{% endif %}</b>
-            <small>{{ x.decided|date:"d/m/Y H:i" }}</small>
-            {% if x.note %}<p>{{ x.note }}</p>{% endif %}
-        </div>
-    {% endif %}
+    {% include "changes.html" %}
+    {% include "schedule.html" %}
     {% if x.status == "Aprovado" %}{% include "payments.html" %}{% endif %}
     {% if pix %}
         <section class="pix screen">
             <h2>Pagar via Pix</h2>
             <img src="data:image/png;base64,{{ qr }}" alt="QR Code Pix de {{ x.balance|br }}">
-            <p>Confira no banco o favorecido e o saldo de <b>{{ x.balance|br }}</b>. Após pagar, aguarde a confirmação do prestador. Não pague novamente.</p>
+            <p>Este Pix cobra o saldo total de <b>{{ x.balance|br }}</b>. Para uma parcela, combine o pagamento com o prestador. Confira o favorecido no banco. Após pagar, aguarde a confirmação do prestador. Não pague novamente.</p>
             <input id="pix" aria-label="Pix Copia e Cola" readonly value="{{ pix }}">
             <button type="button" id="copy-pix">Copiar código Pix</button>
         </section>

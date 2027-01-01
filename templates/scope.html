@@ -1,0 +1,42 @@
+{% load br %}
+    {% for image in images %}
+        {% if not image.position %}<img class="business-logo" src="{% if proof %}{{ image.src }}{% else %}{% url 'attachment' x.token 0 %}{% endif %}" alt="Logotipo de {{ x.issuer }}">{% endif %}
+    {% endfor %}
+    {% if x.issuer %}
+        <div class="issuer">
+            <small>PRESTADOR</small>
+            <strong>{{ x.issuer }}</strong>
+            {% if x.contact %}<small>{{ x.contact }}</small>{% endif %}
+        </div>
+    {% endif %}
+    <h1>{{ x.title }}</h1>
+    <p>{{ x.job }} · {{ x.job.client }}</p>
+    <div>{{ x.description|linebreaksbr }}</div>
+    {% if x.reason %}<p><b>Motivo</b> · {{ x.reason }}</p>{% endif %}
+    {% if x.duration %}<p><b>Prazo adicional</b> · {{ x.duration }}</p>{% endif %}
+    {% if x.included %}<p><b>Inclui</b> · {{ x.included }}</p>{% endif %}
+    {% if x.excluded %}<p><b>Não inclui</b> · {{ x.excluded }}</p>{% endif %}
+    {% if x.terms %}<p><b>Pagamento</b> · {{ x.terms }}</p>{% endif %}
+    {% if x.valid_until %}<p>Válida até {{ x.valid_until|date:"d/m/Y" }} (horário de Brasília)</p>{% endif %}
+    <div class="gallery">
+        {% for image in images %}
+            {% if image.position %}
+                {% if not proof %}<a href="{% url 'attachment' x.token image.position %}" target="_blank" rel="noopener">{% endif %}
+                    <img src="{% if proof %}{{ image.src }}{% else %}{% url 'attachment' x.token image.position %}{% endif %}" alt="Foto {{ image.position }} do serviço">
+                {% if not proof %}</a>{% endif %}
+            {% endif %}
+        {% endfor %}
+    </div>
+    <div class="cost">
+        <div class="line">Mão de obra <b>{{ x.labor|br }}</b></div>
+        <div class="line">Materiais <b>{{ x.materials|br }}</b></div>
+        <h2 class="line">Total{% if x.accepted %} original{% endif %} <b>{{ x.total|br }}</b></h2>
+    </div>
+    {% if x.decided %}
+        <div class="decision">
+            <b>{{ x.status }}{% if x.signer %} por {{ x.signer }}{% endif %}</b>
+            <small>{{ x.decided|date:"d/m/Y H:i" }}</small>
+            {% if x.note %}<p>{{ x.note }}</p>{% endif %}
+            {% if x.signer %}<small>Nome declarado · {% if x.client_email %}Código validado no e-mail cadastrado{% else %}Resposta pelo link, sem código{% endif %}</small>{% endif %}
+        </div>
+    {% endif %}

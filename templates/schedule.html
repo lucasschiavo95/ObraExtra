@@ -1,0 +1,19 @@
+{% load br %}
+{% if x.first_due and x.net_total %}
+    <h2>Parcelas</h2>
+    {% for part in x.schedule %}
+        <div class="installment">
+            <div class="line"><span>{{ part.number }}ª · {{ part.due|date:"d/m/Y" }}</span><b>{{ part.amount|br }}</b></div>
+            {% if x.status == "Aprovado" and not proof %}
+                {% if part.remaining %}
+                    <small {% if part.late %}class="late"{% endif %}>{% if part.late %}Em atraso{% else %}Em aberto{% endif %} · {{ part.remaining|br }}</small>
+                    {% if not public and not x.pending_change %}
+                        {% with date=part.due|date:"d/m/Y" amount=part.remaining|br %}
+                        <a class="screen" rel="noopener noreferrer" target="_blank" href="https://wa.me/?text=Ol%C3%A1%21%20Lembrete%20da%20parcela%20{{ part.number }}%20de%20{{ x.title|urlencode:'' }}%2C%20com%20vencimento%20em%20{{ date|urlencode:'' }}.%20Saldo%20da%20parcela%20{{ amount|urlencode:'' }}.%20Se%20j%C3%A1%20pagou%2C%20desconsidere.">Lembrar pelo WhatsApp ↗</a>
+                        {% endwith %}
+                    {% endif %}
+                {% else %}<small>Quitada</small>{% endif %}
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endif %}

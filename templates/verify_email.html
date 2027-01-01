@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="sheet">
+    <a href="{% url 'profile' %}">← Minha conta</a>
+    <h1>Verificar meu e-mail</h1>
+    <p>Confirme o acesso a {{ user.email }} para poder exigir um código nas propostas dos seus clientes.</p>
+    <form method="post">{% csrf_token %}
+        <label for="code">Código válido por 10 minutos</label>
+        <input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required>
+        <button>Confirmar e-mail</button>
+        <button formnovalidate class="plain" name="action" value="request">Enviar novo código</button>
+    </form>
+</section>
+{% endblock %}
