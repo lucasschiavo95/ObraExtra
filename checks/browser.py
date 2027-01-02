@@ -1,15 +1,24 @@
 import os
+import re
 import uuid
 from pathlib import Path
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from playwright.sync_api import expect, sync_playwright
 
+from .contrast import contrast
+
+
+def launch(playwright):
+    if os.getenv("LAYOUT_BROWSER") == "webkit":
+        return playwright.webkit.launch()
+    return playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+
 
 class BrowserWorkflow(StaticLiveServerTestCase):
     def test_proposal_flow(self):
         with sync_playwright() as p:
-            b = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            b = launch(p)
             t = b.new_page(viewport={"width": 1280, "height": 800})
             g = b.new_page(viewport={"width": 375, "height": 810})
             errors = []
@@ -68,10 +77,18 @@ class BrowserWorkflow(StaticLiveServerTestCase):
                 "850,25",
             )
             expect(t.locator("#sum")).to_contain_text("1.350,25")
+            expect(t.locator("#labor-preview")).to_contain_text("500,00")
+            expect(t.locator("#materials-preview")).to_contain_text("850,25")
+            self.assertGreaterEqual(contrast(t.locator("#sum b")), 4.5)
             capture(t, "03-adicional")
             click(t, "Emitir proposta")
             t.wait_for_selector("#url")
             capture(t, "04-link")
+            t.locator("#copy").click()
+            expect(t.locator("#copy-feedback")).to_have_text(
+                re.compile("Link copiado|Copie o texto selecionado")
+            )
+            expect(t.locator("#copy")).to_have_text("Copiar link")
             g.goto(t.locator("#url").input_value())
             check(g)
             expect(g.locator(".issuer")).to_contain_text("Jardim Reformas")
@@ -90,7 +107,8 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             g.reload()
             expect(g.locator("body")).to_contain_text("1.250,00")
             capture(g, "08-saldo")
-            assert len(t.pdf()) > 1000
+            if b.browser_type.name == "chromium":
+                self.assertGreater(len(t.pdf()), 1000)
             t.locator(".sheet a").first.click()
             t.wait_for_load_state("load")
             capture(t, "09-painel")
@@ -137,14 +155,12 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             b.close()
 
     def test_commercial_flow(self):
-        import re
-
         from django.core import mail
         from django.core.cache import cache
 
         cache.clear()
         with sync_playwright() as p:
-            b = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            b = launch(p)
             t = b.new_page()
             g = b.new_page(viewport={"width": 375, "height": 810})
             t.set_default_timeout(5000)
@@ -203,9 +219,13 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             for selector in [".gallery img", ".business-logo"]:
                 g.locator(selector).evaluate("img=>img.decode()")
             expect(g.locator("#pix")).to_have_count(0)
+            g.locator('a[href="#resposta"]').click()
+            expect(g.locator("#resposta")).to_be_focused()
             g.locator("#id_signer").fill("Maria")
             g.get_by_role("button", name="Aprovar sem alterações").click()
             g.locator(".pix img").evaluate("img=>img.decode()")
+            g.locator('a[href="#pagar"]').click()
+            expect(g.locator("#pagar")).to_be_focused()
             self.assertIn("5406680.00", g.locator("#pix").input_value())
             self.assertTrue(g.evaluate("document.body.scrollWidth<=innerWidth"))
             if folder := os.getenv("SCREENSHOTS"):
@@ -235,7 +255,7 @@ class BrowserWorkflow(StaticLiveServerTestCase):
         from obras.models import Job, Proposal
 
         with sync_playwright() as p:
-            browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            browser = launch(p)
             page = browser.new_page(viewport={"width": 1280, "height": 860})
             page.set_default_timeout(4000)
             page.goto(self.live_server_url)
@@ -244,13 +264,17 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             page.locator("#quote button").click()
             page.locator("#review").click()
             expect(page.locator("#demo-state")).to_have_text("Revisão solicitada")
-            page.locator("#work").fill("400,25")
+            expect(page.locator("#quote h3")).to_be_focused()
+            page.locator("#work").fill("R$ 1.200,25")
+            page.locator("#supplies").fill("50,25")
             page.locator("#quote button").click()
             expect(page.locator("#quote-total")).to_contain_text("1.250,50")
+            expect(page.locator("#client-view h3")).to_be_focused()
             if folder := os.getenv("SCREENSHOTS"):
                 Path(folder).mkdir(exist_ok=True, parents=True)
                 demo.screenshot(path=Path(folder) / "13-demo.png")
             page.locator("#approve").click()
+            expect(page.locator("#receive h3")).to_be_focused()
             expect(page.locator("#outstanding")).to_contain_text("1.250,50")
             page.set_viewport_size({"width": 375, "height": 844})
             page.locator("#receive button").click()
@@ -269,8 +293,6 @@ class BrowserWorkflow(StaticLiveServerTestCase):
         self.assertFalse(Job.objects.exists() or Proposal.objects.exists())
 
     def test_change_and_refund(self):
-        import re
-
         from django.contrib.auth.models import User
         from django.core import mail
 
@@ -284,7 +306,7 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             owner=user, name="Casa Jardim", client="Maria", base=15000
         )
         with sync_playwright() as p:
-            browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            browser = launch(p)
             owner = browser.new_page(viewport={"width": 390, "height": 810})
             guest = browser.new_page(viewport={"width": 360, "height": 810})
             for page in (owner, guest):
@@ -393,10 +415,7 @@ class BrowserWorkflow(StaticLiveServerTestCase):
         )
 
         with sync_playwright() as p:
-            if os.getenv("LAYOUT_BROWSER") == "webkit":
-                b = p.webkit.launch()
-            else:
-                b = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            b = launch(p)
             page = b.new_page(has_touch=True, locale="pt-BR", is_mobile=True)
             page.set_default_timeout(5000)
             errors = []
@@ -442,11 +461,22 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             inspect("/cadastro/")
             inspect("/recuperar/")
             inspect("/entrar/")
+            self.assertGreaterEqual(contrast(page.locator(".auth button")), 4.5)
+            self.assertGreaterEqual(contrast(page.locator(".auth label").first), 4.5)
+            field = page.locator("#id_username")
+            self.assertGreaterEqual(contrast(field, "borderTopColor"), 3)
+            page.locator(".brand").focus()
+            page.keyboard.press("Tab")
+            expect(field).to_be_focused()
+            expect(field).to_have_css("outline-style", "solid")
+            self.assertGreaterEqual(contrast(field, "outlineColor"), 3)
             page.locator("#id_username").fill(user.username)
             page.locator("#id_password").fill(password)
             page.get_by_role("button", name="Entrar").click()
             page.wait_for_selector("#jobs")
             inspect("/", "painel")
+            for pill in page.locator(".item .pill").all():
+                self.assertGreaterEqual(contrast(pill), 4.5, pill.inner_text())
             page.set_viewport_size({"width": 360, "height": 640})
             menu.tap()
             expect(page.locator("#links")).to_be_visible()
@@ -479,3 +509,66 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             inspect(f"/p/{proposal.token}/", "cliente", expand=True)
             self.assertEqual(errors, [])
             b.close()
+
+    def test_filters_and_keyboard_navigation(self):
+        from datetime import timedelta
+
+        from django.contrib.auth.models import User
+        from django.utils import timezone
+
+        from obras.models import Adjustment, Job, Proposal
+
+        user = User.objects.create_user("cliente", password=uuid.uuid4().hex)
+        job = Job.objects.create(owner=user, name="Sala", client="João", base=2000)
+        values = dict(
+            job=job, labor=500, materials=100, status=Proposal.Status.APPROVED
+        )
+        Proposal.objects.create(
+            **values,
+            title="Elétrica",
+            first_due=timezone.localdate() - timedelta(days=1),
+        )
+        proposal = Proposal.objects.create(**values, title="Pintura")
+        Adjustment.objects.create(
+            proposal=proposal, original=600, value=500, reason="Menor área"
+        )
+        self.client.force_login(user)
+        with sync_playwright() as playwright:
+            browser = launch(playwright)
+            page = browser.new_page(viewport={"width": 360, "height": 760})
+            page.context.add_cookies(
+                [
+                    {
+                        "name": "sessionid",
+                        "value": self.client.cookies["sessionid"].value,
+                        "url": self.live_server_url,
+                    }
+                ]
+            )
+            page.goto(self.live_server_url)
+            page.set_default_timeout(5000)
+            page.keyboard.press("Tab")
+            expect(page.locator(".skip")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.locator("main")).to_be_focused()
+            search = page.locator("#search")
+            state = page.locator("#filter")
+            result = page.locator(".item:visible")
+            state.select_option(label="Em atraso")
+            expect(result).to_contain_text("Elétrica")
+            expect(page.locator("#result-count")).to_have_text("1 de 2 adicionais")
+            search.fill("pintura")
+            expect(page.locator("#empty")).to_be_visible()
+            state.select_option(label="Ajuste pendente")
+            expect(result).to_contain_text("Pintura")
+            page.locator("#reset").press("Enter")
+            expect(search).to_be_focused()
+            expect(result).to_have_count(2)
+            expect(state).to_have_value("")
+            search.fill("eletrica")
+            expect(result).to_contain_text("Elétrica")
+            page.locator("#choose").press("Enter")
+            expect(page.locator("dialog")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(page.locator("#choose")).to_be_focused()
+            browser.close()

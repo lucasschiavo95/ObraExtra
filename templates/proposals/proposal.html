@@ -10,9 +10,20 @@
                 <small>PROPOSTA #{{ x.id }} · {{ x.created|date:"d/m/Y" }}</small>
                 <span class="pill {{ x.label }}">{{ x.label }}</span>
             </div>
+            {% if images or x.parts > 1 or x.description|length > 240 %}
+                {% if public and can_decide %}
+                    <a class="jump screen" href="#resposta">Ir para a decisão ↓</a>
+                {% elif public and pix %}
+                    <a class="jump screen" href="#pagar">Ir para o Pix ↓</a>
+                {% elif x.status == "Aprovado" %}
+                    <a class="jump screen" href="#pagamentos">Ver recebimentos ↓</a>
+                {% elif not public %}
+                    <a class="jump screen" href="#compartilhar">Ir para o link do cliente ↓</a>
+                {% endif %}
+            {% endif %}
             {% include "proposals/partials/scope.html" %}
             {% if x.has_proof %}
-                <p class="screen"><a href="{% url 'confirmation' x.token %}">↓ Baixar comprovante da aprovação original</a></p>
+                <p class="screen"><a download href="{% url 'confirmation' x.token %}">↓ Baixar comprovante da aprovação original</a></p>
             {% endif %}
             {% include "proposals/partials/changes.html" %}
             {% include "proposals/partials/schedule.html" %}
@@ -22,14 +33,15 @@
             {% endif %}
         </div>
         <div class="tools">
-            {% if x.status == "Aprovado" %}<section class="panel payment">{% include "proposals/partials/payments.html" %}</section>{% endif %}
+            {% if x.status == "Aprovado" %}<section class="panel payment" id="pagamentos" tabindex="-1">{% include "proposals/partials/payments.html" %}</section>{% endif %}
             {% if pix %}
-                <section class="panel pix screen">
+                <section class="panel pix screen" id="pagar" tabindex="-1">
                     <h2>Pagar via Pix</h2>
                     <img src="data:image/png;base64,{{ qr }}" alt="QR Code Pix de {{ x.balance|br }}">
                     <p>Este Pix cobra o saldo total de <b>{{ x.balance|br }}</b>. Para uma parcela, combine o pagamento com o prestador. Confira o favorecido no banco. Após pagar, aguarde a confirmação do prestador. Não pague novamente.</p>
                     <input id="pix" aria-label="Pix Copia e Cola" readonly value="{{ pix }}">
                     <button type="button" id="copy-pix">Copiar código Pix</button>
+                    <small class="copy-feedback" id="copy-pix-feedback" aria-live="polite"></small>
                 </section>
             {% endif %}
             {% if public %}{% include "proposals/partials/decision.html" %}{% else %}{% include "proposals/partials/sharing.html" %}{% endif %}

@@ -1,6 +1,6 @@
 {% load br l10n %}
 {% if can_decide %}
-    <section id="resposta" class="screen panel">
+    <section id="resposta" tabindex="-1" class="screen panel">
         <h2>{% if x.pending_change %}Resposta ao ajuste{% else %}Sua decisão{% endif %}</h2>
         {% if x.client_email %}
             <form method="post" action="{% url 'request_code' x.token %}">{% csrf_token %}
@@ -24,7 +24,7 @@
                     <summary>Solicitar revisão ou recusar</summary>
                     {{ form.note.as_field_group }}
                     <button name="action" value="Revisão" data-confirm="Enviar pedido de revisão ao prestador?">Solicitar revisão</button>
-                    <button class="plain" name="action" value="Recusado" data-confirm="Recusar esta proposta?">Recusar</button>
+                    <button class="caution" name="action" value="Recusado" data-confirm="Recusar esta proposta?">Recusar</button>
                 </details>
             {% endif %}
         </form>

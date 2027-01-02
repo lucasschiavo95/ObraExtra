@@ -2,7 +2,7 @@
 <h2>{% if x.refund_due %}Devolução pendente{% elif not x.net_total %}Serviço cancelado{% elif x.balance %}Recebimentos{% else %}Pagamento concluído{% endif %}</h2>
 {% if x.net_total and not x.refund_due %}<progress aria-label="Valor recebido" value="{{ x.paid|unlocalize }}" max="{{ x.net_total|unlocalize }}"></progress>{% endif %}
 <div class="line">Recebido{% if x.returned %} líquido{% endif %} <b>{{ x.paid|br }}</b></div>
-<div class="line">{% if public %}Saldo a pagar{% else %}Saldo a receber{% endif %} <b>{{ x.balance|br }}</b></div>
+<div class="line balance{% if not x.balance and not x.refund_due %} settled{% endif %}">{% if public %}Saldo a pagar{% else %}Saldo a receber{% endif %} <b>{{ x.balance|br }}</b></div>
 {% for r in x.refunds.all %}<p>Devolução registrada em {{ r.created|date:"d/m/Y H:i" }} · {{ r.value|br }}</p>{% endfor %}
 {% if x.refund_due %}
     <p class="warning">A devolver ao cliente · {{ x.refund_due|br }}</p>

@@ -77,7 +77,7 @@ python -m checks.verify --webkit
 
 No Linux, use `python -m playwright install --with-deps chromium webkit` se faltarem bibliotecas do sistema. Para usar um Chromium já instalado, defina `CHROMIUM` com o caminho do executável. Sem `--webkit`, o comando executa todas as etapas até o Chromium.
 
-A verificação executa o Ruff, valida a sintaxe dos scripts, checa o Django e detecta migrações ausentes. O módulo `checks.upgrade` atualiza um banco SQLite temporário desde a primeira versão e simula recebimentos, devoluções e decisões simultâneas. A suíte também testa a restauração de backup e os fluxos de uso em um servidor temporário. O teste de layout cobre nove larguras de 320 a 1440 pixels, navegação por toque e teclado e textos extensos.
+A verificação executa o Ruff, valida a sintaxe dos scripts, checa o Django e detecta migrações ausentes. O módulo `checks.upgrade` atualiza um banco SQLite temporário desde a primeira versão e simula recebimentos, devoluções e decisões simultâneas. A suíte também testa a restauração de backup e os fluxos de uso em um servidor temporário. Com `--webkit`, os mesmos fluxos rodam no Chromium e no WebKit. A geração de PDF via Playwright é exclusiva do Chromium. Os testes conferem o foco pelo teclado, o filtro de adicionais, a navegação em propostas longas e o contraste de combinações selecionadas de texto, bordas e foco. O teste de layout cobre nove larguras de 320 a 1440 pixels, navegação por toque e teclado e textos extensos.
 
 Para formatar o Python, execute `python -m ruff format .`. As regras ficam em `pyproject.toml` e preservam as migrações existentes.
 

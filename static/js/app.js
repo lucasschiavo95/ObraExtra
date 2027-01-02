@@ -1,14 +1,13 @@
 const el = id => document.getElementById(id);
 el('print')?.addEventListener('click', () => window.print());
 function copyField(id, field) {
-  el(id)?.addEventListener('click', async e => {
-    const button = e.currentTarget;
+  el(id)?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(el(field).value);
-      button.textContent = 'Copiado!';
+      el(id + '-feedback').textContent = field === 'pix' ? 'Código Pix copiado.' : 'Link copiado.';
     } catch {
       el(field).select();
-      button.textContent = 'Copie o texto selecionado';
+      el(id + '-feedback').textContent = 'Copie o texto selecionado.';
     }
   });
 }
@@ -44,17 +43,18 @@ if (menu) {
 
 // Mostra o nome escolhido também em navegadores com controles nativos em outro idioma.
 document.querySelectorAll('input[type=file]').forEach(input => {
-  const label = document.createElement('label');
-  label.className = 'upload';
-  label.htmlFor = input.id;
+  const wrapper = document.createElement('div');
+  wrapper.className = 'upload';
   const text = document.createElement('span');
   text.setAttribute('aria-live', 'polite');
+  text.id = input.id + '-selection';
+  input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), text.id].filter(Boolean).join(' '));
   const update = () => {
     text.textContent = input.files.length ? Array.from(input.files, file => file.name).join(', ')
       : input.multiple ? 'Selecionar fotos' : 'Selecionar logotipo';
   };
-  input.after(label);
-  label.append(input, text);
+  input.after(wrapper);
+  wrapper.append(input, text);
   input.addEventListener('change', update);
   update();
 });

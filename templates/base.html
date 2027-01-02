@@ -6,6 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}ObraExtra • Gestão de obras{% endblock %}</title>
         <meta name="theme-color" content="#153f35">
+        <link rel="icon" type="image/svg+xml" href="{% static 'img/icone.svg' %}">
         <link rel="preload" as="font" type="font/woff2" crossorigin href="{% static 'fonts/dm-sans-latin-wght-normal.woff2' %}">
         <link rel="stylesheet" href="{% static 'css/style.css' %}">
         {% if landing %}
@@ -45,7 +46,7 @@
                 {% endif %}
             </nav>
         </header>
-        <main id="conteudo">
+        <main id="conteudo" tabindex="-1">
             {% if not public %}{% for message in messages %}<p role="status" class="{{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
             {% block content %}{% endblock %}
             <footer class="screen policies">

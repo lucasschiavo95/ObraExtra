@@ -66,12 +66,14 @@ def dashboard(request, pk=None, export=False):
     rows = financial_rows([job] if job else jobs.filter(archived=False))
     if export:
         return csv_response(rows)
-    base = job.base if job else sum(item.base for item in jobs if not item.archived)
+    active_jobs = [item for item in jobs if not item.archived]
+    base = job.base if job else sum(item.base for item in active_jobs)
     return render(
         request,
         "jobs/dashboard.html",
         dict(
             jobs=jobs,
+            active_jobs=active_jobs,
             job=job,
             rows=rows,
             **financial_summary(rows, base),

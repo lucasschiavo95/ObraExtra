@@ -1,15 +1,11 @@
 (() => {
   const byId = id => document.getElementById(id);
-  const money = cents => (cents / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
-  function read(id) {
-    const input = byId(id).value.trim();
-    if (!/^\d{1,8}([.,]\d{1,2})?$/.test(input)) return NaN;
-    return Math.round(Number(input.replace(',', '.')) * 100);
-  }
+  const read = id => brl.cents(byId(id).value);
+  const money = brl.format;
   let total = 0;
   let paid = 0;
 
-  function show(panel, status) {
+  function show(panel, status, focus = true) {
     const panels = ['quote','client-view','receive','finished'];
     panels.forEach(id => byId(id).hidden = id !== panel);
     const approved = ['receive','finished'].includes(panel) ? total : 0;
@@ -21,6 +17,7 @@
     byId('bar').value = paid;
     byId('outstanding').textContent = money(approved - paid);
     byId('demo-error').textContent = '';
+    if (focus) byId(panel).querySelector('h3').focus();
   }
   byId('quote').onsubmit = event => {
     event.preventDefault();
@@ -28,6 +25,7 @@
     const materials = read('supplies');
     total = labor + materials;
     if (!total) {
+      byId(Number.isNaN(materials) && !Number.isNaN(labor) ? 'supplies' : 'work').focus();
       byId('demo-error').textContent = 'Informe valores como 200,50 e total maior que zero.';
       return;
     }
@@ -46,6 +44,7 @@
     event.preventDefault();
     const amount = read('amount');
     if (!amount || amount > total - paid) {
+      byId('amount').focus();
       byId('demo-error').textContent = 'Informe um valor entre R$ 0,01 e ' + money(total - paid) + '.';
       return;
     }
@@ -59,5 +58,5 @@
     byId('quote').reset();
     show('quote', 'Em elaboração');
   };
-  byId('restart').click();
+  show('quote', 'Em elaboração', false);
 })();

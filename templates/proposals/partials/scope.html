@@ -33,7 +33,7 @@
         <h2 class="line">Total{% if x.accepted %} original{% endif %} <b>{{ x.total|br }}</b></h2>
     </div>
     {% if x.decided %}
-        <div class="decision">
+        <div class="decision" data-state="{{ x.status }}">
             <b>{{ x.status }}{% if x.signer %} por {{ x.signer }}{% endif %}</b>
             <small>{{ x.decided|date:"d/m/Y H:i" }}</small>
             {% if x.note %}<p>{{ x.note }}</p>{% endif %}

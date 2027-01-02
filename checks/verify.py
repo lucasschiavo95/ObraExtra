@@ -37,7 +37,7 @@ def verify(*, webkit):
             python,
             "manage.py",
             "test",
-            "checks.browser.BrowserWorkflow.test_responsive_layout",
+            "checks.browser",
             LAYOUT_BROWSER="webkit",
             SCREENSHOTS="",
         )
@@ -46,7 +46,7 @@ def verify(*, webkit):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--webkit", action="store_true", help="Repetir layout com WebKit"
+        "--webkit", action="store_true", help="Repetir os fluxos com WebKit"
     )
     try:
         verify(**vars(parser.parse_args()))

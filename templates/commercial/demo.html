@@ -6,7 +6,7 @@
         <div class="scenario">
             <div class="line"><small>CASA JARDIM</small><b id="step">01 / 03</b></div>
             <form id="quote">
-                <h3>Você é o profissional</h3>
+                <h3 tabindex="-1">Você é o profissional</h3>
                 <label for="service">Serviço adicional</label>
                 <select id="service">
                     <option>Revestimento da suíte</option>
@@ -20,7 +20,7 @@
                 <button>Simular envio ao cliente →</button>
             </form>
             <div id="client-view" hidden>
-                <h3>Agora você é o cliente</h3>
+                <h3 tabindex="-1">Agora você é o cliente</h3>
                 <p>Confira a proposta recebida pelo link.</p>
                 <div class="cost">
                     <b id="service-name"></b>
@@ -32,14 +32,14 @@
                 <button class="plain" id="review">Pedir revisão</button>
             </div>
             <form id="receive" hidden>
-                <h3>De volta ao painel profissional</h3>
+                <h3 tabindex="-1">De volta ao painel profissional</h3>
                 <p>Registre uma parte do valor para ver como o saldo muda.</p>
                 <label for="amount">Valor recebido (R$)</label>
                 <input id="amount" inputmode="decimal" required>
                 <button>Simular recebimento</button>
             </form>
             <div id="finished" hidden>
-                <h3>Tudo recebido!</h3>
+                <h3 tabindex="-1">Tudo recebido!</h3>
                 <p>O profissional e o cliente já veem o saldo zerado.</p>
                 <a class="button" href="{% url 'signup' %}">Criar minha conta →</a>
             </div>

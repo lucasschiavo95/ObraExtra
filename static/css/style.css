@@ -6,9 +6,20 @@
 }
 
 :root {
-    --ink: #153b32;
-    --primary: #155440;
-    --subtle: #526c63;
+    --ink: #12382f;
+    --brand: #123d34;
+    --control: #788d83;
+    --focus: #1657ba;
+    --pending: #845006;
+    --pending-bg: #fff1ce;
+    --approved: #1e529b;
+    --approved-bg: #e7f0ff;
+    --received: #0e6648;
+    --received-bg: #def5e9;
+    --danger: #9a3023;
+    --danger-bg: #ffebe6;
+    --primary: #116049;
+    --subtle: #465f56;
     --line: #dce5df;
     --soft: #eff5ef;
     --lime: #d1f48b;
@@ -16,7 +27,7 @@
     --gutter: clamp(12px, 3.6vw, 32px);
     --pad: clamp(16px, 4vw, 32px);
     --radius: 18px;
-    --shadow: 0 3px 9px #193e3506;
+    --shadow: 0 3px 9px #193e3509;
 }
 
 *, *::before, *::after { box-sizing: border-box }
@@ -37,7 +48,14 @@ small, .helptext, ul { font-size: .875rem; display: block; font-weight: 450 }
 ul { padding-left: 1.3em }
 a { color: var(--primary); text-decoration: none; font-weight: 660 }
 a:hover { text-decoration: underline; text-underline-offset: 3px }
-:focus-visible { outline: 3px solid #468558; outline-offset: 3px }
+/* O anel branco separa o foco azul de superfícies escuras. */
+:focus-visible, .upload:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px white;
+}
+p a, small a, .auth > a { text-decoration: underline; text-underline-offset: 3px }
+
 :target, :focus { scroll-margin-block: 20px }
 img { max-width: 100% }
 .icon { flex: none; vertical-align: middle; pointer-events: none }
@@ -70,7 +88,7 @@ button, .button, input, select, textarea {
     padding: 11px 14px;
     font: inherit;
     color: inherit;
-    border: 1px solid #cbd9d1;
+    border: 1px solid var(--control);
     background: white;
     max-width: 100%;
     min-width: 0;
@@ -80,10 +98,16 @@ input, textarea, label, .sheet select { display: block; width: 100% }
 label { font-weight: 650; margin: 18px 0 7px; color: #204439; font-size: .94rem }
 textarea { resize: vertical }
 input[type=date] { min-width: 0; max-width: 100% }
-input[type=checkbox] { width: 20px; height: 20px; min-height: 0; display: inline; accent-color: var(--primary); vertical-align: middle }
+input[type=checkbox] { width: 24px; height: 24px; min-height: 0; cursor: pointer; display: inline; accent-color: var(--primary); vertical-align: middle }
 input[readonly] { background: #f6f8f6 }
-input::placeholder { color: #61746e }
-input:focus, textarea:focus, select:focus { outline: 3px solid #cbe9d4; border-color: #327858 }
+input::placeholder { color: var(--subtle) }
+input:focus, textarea:focus, select:focus { border-color: var(--focus) }
+input:not([type=file]):hover, select:hover, textarea:hover { border-color: var(--primary) }
+input, textarea, select { accent-color: var(--primary) }
+input[aria-invalid=true], textarea[aria-invalid=true], select[aria-invalid=true] {
+    border: 2px solid var(--danger);
+    background-color: #fff9f8;
+}
 select, button, .button, summary { cursor: pointer }
 button, .button {
     display: inline-flex;
@@ -101,9 +125,12 @@ button, .button {
 }
 button:hover, .button:hover { background: #0e4031; text-decoration: none }
 .plain { background: var(--soft); color: var(--ink) }
-.secondary { background: white; border-color: #cbd9d1; color: var(--primary) }
+.secondary { background: white; border-color: var(--control); color: var(--primary) }
 .plain:hover, .secondary:hover { background: #e1eddf }
-button.danger { background: #923e2c }
+button.danger { background: var(--danger) }
+button.danger:hover { background: #792219 }
+button.caution { color: var(--danger); background: var(--danger-bg) }
+button.caution:hover { background: #fcd7ce }
 summary { display: list-item; padding-block: 14px; min-height: 48px; font-weight: 650; color: var(--primary) }
 details { border-top: 1px solid var(--line) }
 details[open] { padding-bottom: 16px }
@@ -111,19 +138,19 @@ details[open] summary + label { margin-top: 0 }
 details[open] summary + p { margin-top: 0 }
 form > details:first-of-type, .panel > details:first-of-type { margin-top: 18px }
 .helptext { margin: 6px 0 }
-.errorlist { color: #9f3327; font-size: .9rem; margin: 8px 0; list-style: none; padding: 0 }
-[aria-invalid=true] { border-color: #b84937 }
+.errorlist { color: var(--danger); font-weight: 650; font-size: .9rem; margin: 8px 0; list-style: none; padding: 0 }
 [role=status], .warning { padding: 14px 16px; background: #e4f1d6; color: #285436; border-radius: 12px }
 [role=status].error { color: #842b21; background: #ffe8e4 }
 .warning, [role=status].warning { background: #fff1cd; color: #744116 }
 .upload {
+    cursor: pointer;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 10px 0;
     padding: 16px;
-    border: 1px dashed #8aab98;
+    border: 1px dashed var(--control);
     background: #f6faf5;
     border-radius: 12px;
     text-align: center;
@@ -131,7 +158,6 @@ form > details:first-of-type, .panel > details:first-of-type { margin-top: 18px 
 }
 .upload span::before { content: '↑'; padding-right: 8px }
 .upload input { opacity: 0; position: absolute; inset: 0; height: 100%; cursor: pointer }
-.upload:focus-within { outline: 3px solid #468558 }
 .upload:hover { background: var(--soft) }
 
 /* Navegação */
@@ -141,7 +167,7 @@ nav { min-height: 74px; padding-block: 10px; position: relative; font-size: .94r
 .brand:hover { text-decoration: none }
 #links { gap: clamp(16px, 2.6vw, 32px) }
 #links a, .quick-login, .brand { display: inline-flex; align-items: center; min-height: 44px }
-#links a[aria-current] { text-decoration: underline 3px #85bc7a; text-underline-offset: 8px }
+#links a[aria-current] { text-decoration: underline 3px var(--primary); text-underline-offset: 8px }
 #menu, nav .quick-login { display: none }
 @media (max-width: 760px) {
     nav { gap: 8px; min-height: 64px; padding-block: 8px }
@@ -187,7 +213,7 @@ nav { min-height: 74px; padding-block: 10px; position: relative; font-size: .94r
     max-width: 990px;
 }
 .cover {
-    background: #153f35 url(../img/casa.svg) no-repeat center bottom / 100% auto;
+    background: var(--brand) url(../img/casa.svg) no-repeat center bottom / 100% auto;
     color: white;
     padding: clamp(24px, 4vw, 48px);
     min-height: 530px;
@@ -209,7 +235,7 @@ main > .cover {
 .auth p:last-child { text-align: center; margin-bottom: 0 }
 .sheet { max-width: 680px; min-width: 0; margin: auto }
 .sheet > a, .sheet p a { text-underline-offset: 3px }
-.sheet > a { display: inline-block; padding-block: 6px }
+.sheet > a, .auth > a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 6px }
 .sheet form > button, #print { margin-top: 16px }
 .sheet > form > button:only-of-type { width: 100% }
 .sheet form p:last-of-type { margin-bottom: 6px }
@@ -222,8 +248,7 @@ main > .cover {
 .cost { padding-block: 5px }
 .cost h2 { border-top: 1px solid #cedbce; padding-top: 14px }
 .cost .line > b, .installment b, .receipt b { margin-left: auto; text-align: end }
-#sum { padding: 18px; background: var(--ink); color: white; font-size: 1.32rem }
-#sum:empty { display: none }
+#sum { padding: 18px; background: var(--brand); color: white; font-size: 1.32rem }
 dialog { width: min(440px, 94%); max-height: 85dvh; color: var(--ink) }
 dialog .line { margin-top: 0 }
 dialog::backdrop { background: #12332b88 }
@@ -234,7 +259,7 @@ dialog .button { width: 100%; margin-top: 14px }
     align-items: center;
     gap: 7px;
     padding: 5px 11px;
-    font-size: .82rem;
+    font-size: .855rem;
     font-weight: 680;
     border-radius: 30px;
     width: fit-content;
@@ -243,13 +268,22 @@ dialog .button { width: 100%; margin-top: 14px }
     color: #485d53;
 }
 .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none }
-.Pendente, .Revisão, .Expirado { background: #fff2d4; color: #83570d }
-.Aprovado { background: #e6efff; color: #2458a1 }
-.Recebido { background: #def4e6; color: #126142 }
-.Recusado, .pill.devolver { background: #ffebe6; color: #952d18 }
+.pill.Pendente, .pill.Revisão, .pill.Expirado { background: var(--pending-bg); color: var(--pending) }
+.pill.Aprovado { background: var(--approved-bg); color: var(--approved) }
+.pill.Recebido { background: var(--received-bg); color: var(--received) }
+.pill.Recusado, .pill.devolver { background: var(--danger-bg); color: var(--danger) }
 
 /* Propostas */
-.decision { border-left: 4px solid #799e56 }
+.decision { border-left: 4px solid var(--control) }
+.decision[data-state="Aprovado"] { border-color: var(--approved) }
+.decision[data-state="Recusado"] { border-color: var(--danger) }
+.decision[data-state="Revisão"] { border-color: var(--pending) }
+.decision small { color: var(--subtle) }
+.payment .balance { padding: 12px 14px; background: var(--soft); border-radius: 10px; font-weight: 600 }
+.balance b { margin-left: auto; font-size: 1.18rem }
+.payment .settled { background: var(--received-bg); color: var(--received) }
+.payment progress { display: block; margin: 20px 0 }
+
 .decision p { margin: 6px 0 0 }
 progress { width: 100%; accent-color: #27855f; height: 9px; border: 0; border-radius: 8px; background: #e5eee6; appearance: none }
 progress::-webkit-progress-bar { background: #e5eee6; border-radius: 8px }
@@ -267,12 +301,12 @@ progress::-moz-progress-bar { background: #27855f; border-radius: 8px }
 .pix button, #resposta button, .payment button, #print { width: 100% }
 .installment { border-bottom: 1px solid var(--line); padding: 12px 0 }
 .installment .line { margin: 0 }
-.late { color: #923e2c; font-weight: 650 }
+.late { color: var(--danger); font-weight: 650 }
 #resposta summary { text-align: center }
 #resposta small { margin-top: 6px }
 #resposta details { margin-top: 16px }
 #resposta button { margin-top: 12px }
-#resposta button.plain { margin-top: 8px }
+#resposta button.plain, #resposta button.caution { margin-top: 8px }
 #resposta h2, .payment > h2:first-child, .pix h2, .sharing > h2 { margin-top: 0 }
 .pix button { margin-top: 12px }
 @media (max-width: 800px) {
@@ -314,7 +348,19 @@ progress::-moz-progress-bar { background: #27855f; border-radius: 8px }
 .review button, .sharing form button { width: 100% }
 .review button { margin-top: 12px }
 .review p, .sharing p, .pix p { font-size: .94rem }
-.review #sum { margin: 24px 0 14px }
+/* Resumo da proposta */
+.review #sum { margin: 16px 0 0; display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; align-items: center }
+.review #sum span { color: #dbf2e5; font-size: 1rem; font-weight: 550 }
+.review #sum b { margin-left: auto; color: var(--lime) }
+.review .line { font-size: .96rem; gap: 6px 12px; margin: 8px 0 }
+.review .line b { margin-left: auto }
+.review .estimate { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 8px }
+.review .estimate + p { margin-bottom: 0 }
+.review button { min-height: 50px }
+@media (min-width: 881px) and (min-height: 720px) {
+    .review { position: sticky; top: 20px }
+}
+
 .metadata { margin: 0 0 18px; border-bottom: 1px solid var(--line); padding-bottom: 16px }
 .metadata small { letter-spacing: .035em; font-size: .8rem; font-weight: 650 }
 .document .issuer { background: none; padding: 0; margin: 0 0 20px }
@@ -329,6 +375,14 @@ progress::-moz-progress-bar { background: #27855f; border-radius: 8px }
 .share-links .button { flex: 1; padding-inline: 8px }
 .share-links button { width: 100% }
 .sharing summary { padding-bottom: 4px }
+.sharing #copy { min-height: 48px }
+.copy-feedback { text-align: center; font-weight: 650; color: var(--primary) }
+.copy-feedback:not(:empty) { margin-top: 10px }
+@media (max-width: 880px) {
+    .jump { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; width: 100%; margin-bottom: 12px; background: var(--soft); border-radius: 10px; gap: 8px }
+}
+@media (min-width: 881px) { .jump { display: none } }
+
 .sharing > a { display: inline-block; padding-block: 10px }
 .compact { max-width: 690px }
 .compact .split { grid-template-columns: minmax(0,1fr) }

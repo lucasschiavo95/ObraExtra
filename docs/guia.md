@@ -48,6 +48,8 @@ Se houver dinheiro a devolver, faça a devolução pelo banco e só depois regis
 
 ## Como fechar uma obra
 
+No painel, pesquise pelo serviço, pela obra ou pelo cliente. Use **Em atraso** para encontrar parcelas vencidas ou **Ajuste pendente** para ver quais alterações aguardam resposta. **Limpar filtros** volta a mostrar a lista inteira.
+
 Use **Exportar adicionais em CSV** para abrir os dados em uma planilha. O arquivo inclui todas as situações da obra selecionada ou das obras ativas, mesmo com filtros de busca na tela.
 
 Quando não houver pendências, clique em **Arquivar obra**. Para fazer uma correção depois, selecione a obra e clique em **Reativar**.

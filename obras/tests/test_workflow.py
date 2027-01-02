@@ -89,7 +89,10 @@ class Workflow(TestCase):
         self.assertFalse(self.job.archived)
         self.client.post(self.detail, dict(action="cancel"))
         self.client.post(self.url + "arquivo/")
-        self.assertNotContains(self.client.get("/"), "Piso")
+        archived = self.client.get("/")
+        self.assertNotContains(archived, "Piso")
+        self.assertContains(archived, "Todas as obras estão arquivadas")
+        self.assertNotContains(archived, 'id="choose"')
         self.assertEqual(
             self.client.post(self.url + "novo/", self.data).status_code, 404
         )

@@ -1,19 +1,20 @@
 const el = id => document.getElementById(id);
 
+function preview(name) {
+  const value = el('id_' + name).value.trim();
+  const amount = value ? brl.cents(value) : 0;
+  el(name + '-preview').textContent = Number.isFinite(amount) ? brl.format(amount) : 'Confira o valor';
+  return amount;
+}
+
 function update() {
-  const value = id => {
-    let text = el(id).value.trim().replace(/^R\$\s*/, '');
-    if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(text)) text = text.replaceAll('.', '');
-    if (!text) return 0;
-    return /^\d+([.,]\d{1,2})?$/.test(text) ? Number(text.replace(',', '.')) : NaN;
-  };
-  const total = value('id_labor') + value('id_materials');
-  el('sum').textContent = Number.isFinite(total) ? 'Total ' +
-    total.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : 'Confira os valores';
+  const total = preview('labor') + preview('materials');
+  el('sum').querySelector('b').textContent = Number.isFinite(total) ? brl.format(total) : 'Confira os valores';
 }
 el('id_labor').addEventListener('input', update);
 el('id_materials').addEventListener('input', update);
 update();
+document.querySelector('.estimate').hidden = false;
 
 const models = {
   Pintura: ['Pintura de parede', 'Preparar a superfície e aplicar duas demãos de tinta.', 'Lixamento leve e proteção do piso', 'Tratamento de infiltrações'],
