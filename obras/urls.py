@@ -85,6 +85,7 @@ urlpatterns = [
     path("obra/<int:job_id>/novo/", proposals.create, name="new_extra"),
     path("obra/<int:job_id>/revisar/<int:previous>/", proposals.create, name="revise"),
     path("adicional/<int:pk>/", proposals.detail, name="detail"),
+    path("adicional/<int:pk>/previa/", decisions.preview, name="preview"),
     path("p/<str:code>/", decisions.public, name="public"),
     path("relatorio/", reports.dashboard, {"export": True}, name="report"),
     path("relatorio/<int:pk>/", reports.dashboard, {"export": True}, name="job_report"),

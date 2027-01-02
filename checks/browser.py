@@ -6,13 +6,8 @@ from pathlib import Path
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from playwright.sync_api import expect, sync_playwright
 
+from .browser_support import launch, snapshot
 from .contrast import contrast
-
-
-def launch(playwright):
-    if os.getenv("LAYOUT_BROWSER") == "webkit":
-        return playwright.webkit.launch()
-    return playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
 
 
 class BrowserWorkflow(StaticLiveServerTestCase):
@@ -42,15 +37,7 @@ class BrowserWorkflow(StaticLiveServerTestCase):
 
             def capture(page, name):
                 check(page)
-                if folder := os.getenv("SCREENSHOTS"):
-                    Path(folder).mkdir(parents=True, exist_ok=True)
-                    page.screenshot(
-                        path=Path(folder) / (name + ".png"),
-                        full_page=True,
-                        caret="hide",
-                        mask=[page.locator("#url")],
-                        mask_color="#dce9de",
-                    )
+                snapshot(page, name)
 
             t.goto(self.live_server_url + "/entrar/")
             capture(t, "01-entrada")
@@ -461,7 +448,9 @@ class BrowserWorkflow(StaticLiveServerTestCase):
             inspect("/cadastro/")
             inspect("/recuperar/")
             inspect("/entrar/")
-            self.assertGreaterEqual(contrast(page.locator(".auth button")), 4.5)
+            self.assertGreaterEqual(
+                contrast(page.locator('.auth button[type="submit"]')), 4.5
+            )
             self.assertGreaterEqual(contrast(page.locator(".auth label").first), 4.5)
             field = page.locator("#id_username")
             self.assertGreaterEqual(contrast(field, "borderTopColor"), 3)

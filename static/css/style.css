@@ -232,6 +232,20 @@ main > .cover {
 .auth { padding: clamp(24px, 4vw, 48px); align-self: center; min-width: 0 }
 .auth h1, .sheet > h1:first-child { margin-top: 0 }
 .auth button { width: 100%; margin-top: 16px }
+.auth .show-password {
+    display: flex;
+    margin: 4px 0 0 auto;
+    background: transparent;
+    color: var(--primary);
+    min-height: 44px;
+    width: auto;
+    padding: 6px 4px;
+    font-size: .9rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.auth .show-password:hover { background: var(--soft) }
+.auth p:has(.show-password) { margin-bottom: 0 }
 .auth p:last-child { text-align: center; margin-bottom: 0 }
 .sheet { max-width: 680px; min-width: 0; margin: auto }
 .sheet > a, .sheet p a { text-underline-offset: 3px }
@@ -302,6 +316,7 @@ progress::-moz-progress-bar { background: #27855f; border-radius: 8px }
 .installment { border-bottom: 1px solid var(--line); padding: 12px 0 }
 .installment .line { margin: 0 }
 .late { color: var(--danger); font-weight: 650 }
+.approval-amount { display: inline-block; max-width: 100% }
 #resposta summary { text-align: center }
 #resposta small { margin-top: 6px }
 #resposta details { margin-top: 16px }
@@ -398,3 +413,20 @@ progress::-moz-progress-bar { background: #27855f; border-radius: 8px }
     .split .panel { padding: 0; border: none; box-shadow: none }
     .payment { margin-top: 18px }
 }
+
+/* A prévia pertence ao profissional. Só o link do cliente aceita respostas. */
+.preview-notice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding: 8px 16px;
+    color: var(--approved);
+    background: var(--approved-bg);
+    border-radius: 12px;
+}
+.preview-notice a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline }
+.preview-fields { padding: 0; margin: 0; min-width: 0; border: 0 }
+.preview-fields :disabled { cursor: not-allowed; background: #edf1ee; color: var(--subtle); border-color: var(--control) }

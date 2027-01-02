@@ -83,7 +83,9 @@ Para formatar o Python, execute `python -m ruff format .`. As regras ficam em `p
 
 ### Capturas do fluxo
 
-Com o Chromium do Playwright instalado, execute `SCREENSHOTS=/tmp/telas python manage.py test checks.browser` em um terminal POSIX para salvar 16 etapas com dados fictícios e 12 capturas em três tamanhos na subpasta `responsivo`. O teste oculta o endereço privado nas imagens. Os pagamentos e dados de contato são fictícios. As respostas comerciais da Stripe são simuladas nos testes locais.
+Para repetir o primeiro acesso em uma conta vazia, execute `python manage.py test checks.first_use`. O teste cria o profissional pela página de cadastro, confirma o e-mail local, emite a proposta, abre a prévia e simula o cliente em outra sessão.
+
+Com o Chromium instalado, execute `SCREENSHOTS=/tmp/telas python manage.py test checks.browser checks.first_use` em um terminal POSIX. São 16 etapas do fluxo geral, 8 capturas na subpasta `primeiro-acesso` e 12 capturas em três tamanhos na subpasta `responsivo`. O teste oculta o endereço privado nas imagens. Os pagamentos e dados de contato são fictícios. As respostas comerciais da Stripe são simuladas nos testes locais.
 
 ## Publicação
 

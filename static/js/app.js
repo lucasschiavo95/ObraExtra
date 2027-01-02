@@ -41,6 +41,23 @@ if (menu) {
   matchMedia('(max-width: 760px)').addEventListener('change', closeMenu);
 }
 
+// O botão é opcional. Sem JavaScript, as senhas continuam ocultas.
+document.querySelectorAll('[data-password-toggle]').forEach(form => {
+  const fields = Array.from(form.querySelectorAll('input[type=password]'));
+  if (!fields.length) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'show-password plain';
+  button.setAttribute('aria-controls', fields.map(field => field.id).join(' '));
+  const update = visible => {
+    fields.forEach(field => field.type = visible ? 'text' : 'password');
+    button.textContent = visible ? 'Ocultar senha' : 'Mostrar senha';
+  };
+  update(false);
+  button.addEventListener('click', () => update(fields[0].type === 'password'));
+  fields.at(-1).after(button);
+});
+
 // Mostra o nome escolhido também em navegadores com controles nativos em outro idioma.
 document.querySelectorAll('input[type=file]').forEach(input => {
   const wrapper = document.createElement('div');

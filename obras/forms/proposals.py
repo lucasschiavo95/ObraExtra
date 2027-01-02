@@ -1,3 +1,5 @@
+from functools import cached_property
+
 from django import forms
 from django.conf import settings
 from django.utils import timezone
@@ -16,15 +18,29 @@ class JobForm(BRForm):
 
 
 class ProposalForm(BRForm):
-    def __init__(self, *args, owner, **kwargs):
+    business_name = forms.CharField(
+        label="Seu nome ou empresa (opcional)",
+        max_length=100,
+        required=False,
+        help_text="Ao emitir, este nome ficará salvo no seu perfil e aparecerá nas propostas.",
+        widget=forms.TextInput(attrs={"autocomplete": "organization"}),
+    )
+
+    def __init__(self, *args, owner, profile, **kwargs):
         super().__init__(*args, **kwargs)
         self.owner = owner
+        if profile is not None:
+            self.fields.pop("business_name")
+
+    @cached_property
+    def email_verified(self):
+        return verified(self.owner)
 
     def clean_client_email(self):
         email = self.cleaned_data["client_email"]
         if not email:
             return email
-        if not verified(self.owner):
+        if not self.email_verified:
             raise forms.ValidationError("Primeiro verifique seu e-mail em Minha conta.")
         if settings.EMAIL_BACKEND.endswith("dummy.EmailBackend"):
             raise forms.ValidationError("Envio de e-mail indisponível.")

@@ -143,3 +143,45 @@
     .panel-head h2::first-letter { text-transform: uppercase }
     .panel-head .button, .panel-head button { font-size: .89rem; padding-inline: 10px }
 }
+
+/* Primeira obra e primeiro adicional */
+.verify-account { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; justify-content: space-between }
+.verify-account a { display: inline-flex; align-items: center; min-height: 44px }
+main > .verify-account { padding-block: 8px }
+.next-steps ol {
+    list-style: none;
+    counter-reset: step;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.next-steps li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    column-gap: 12px;
+    row-gap: 4px;
+    counter-increment: step;
+}
+.next-steps li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    grid-row: span 2;
+    background: #e0edd8;
+    color: var(--primary);
+    font-weight: 750;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+.next-steps span { color: var(--subtle); font-size: .95rem }
+.overview .banner:only-child { border-radius: var(--radius) }
+.first-extra { padding: var(--side) }
+.first-extra h2 { margin: 0 }
+.first-extra p { max-width: 56ch }
+@media (max-width: 760px) {
+    .next-steps ol { grid-template-columns: 1fr }
+    .first-extra .button { width: 100% }
+}

@@ -3,6 +3,12 @@
 {% block title %}Proposta #{{ x.id }} · ObraExtra{% endblock %}
 {% block content %}
 <section class="sheet workspace{% if public and not can_decide and x.status != 'Aprovado' %} compact{% endif %}">
+    {% if preview %}
+        <div class="screen preview-notice">
+            <a href="{% url 'detail' x.id %}">← Voltar à proposta</a>
+            <span>Prévia do cliente · As respostas estão desativadas.</span>
+        </div>
+    {% endif %}
     {% if not public %}<a class="screen back" href="{% url 'job' x.job_id %}">← {{ x.job }}</a>{% endif %}
     <div class="split">
         <div class="panel document">

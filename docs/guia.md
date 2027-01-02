@@ -4,9 +4,9 @@
 
 ## Antes da primeira proposta
 
-1. Na página inicial, escolha **Começar grátis** e crie sua conta.
-2. Em **Minha conta**, informe o nome profissional, o contato e o logotipo que deseja mostrar ao cliente. Cada proposta guarda os dados da época em que foi emitida.
-3. Se quiser oferecer Pix, cadastre sua chave, seu nome e sua cidade. Para exigir um código de resposta do cliente, verifique primeiro o seu próprio e-mail.
+1. Escolha **Começar grátis**. Crie um nome de usuário e uma senha. Use o nome de usuário para entrar e o e-mail para recuperar a senha.
+2. Para confirmar o endereço, clique em **Verificar e-mail** no aviso inicial. Digite os seis números recebidos. Você voltará ao painel. É possível verificar depois em **Minha conta**. A verificação é necessária para exigir um código na resposta do cliente.
+3. Se quiser incluir contato, logotipo ou chave Pix, configure esses dados em **Minha conta** antes de emitir. Cada proposta guarda os dados da época em que foi emitida.
 
 Se esquecer a senha, use a opção de recuperação na tela de entrada. Para alterar a senha em **Minha conta**, confirme a senha atual.
 
@@ -16,8 +16,9 @@ O plano Essencial permite duas obras ativas. Arquive uma obra concluída para li
 
 1. Escolha **Cadastrar obra** ou **Nova obra**. Preencha o nome, o cliente e o valor original. Use valores como `12500,50` ou `12.500,50`.
 2. Abra a obra e escolha **Novo adicional**. Descreva o serviço ou use um modelo. Informe mão de obra e materiais. Se quiser, acrescente prazo, validade, parcelas e até quatro fotos em JPEG, PNG ou WebP de até 5 MB cada.
-3. Clique em **Emitir proposta**. Use **Visualizar** para conferir o que o cliente vai receber. Para guardar um PDF, escolha **Imprimir / salvar PDF**.
-4. Use **WhatsApp** e confirme o destinatário e o envio no aplicativo. Também é possível usar **Copiar link**.
+3. Se ainda não criou um perfil, você pode informar o nome profissional no resumo da proposta. Ele será salvo no perfil quando você emitir. Se deixar o campo em branco, o sistema preserva o nome de usuário e o e-mail da conta em sigilo.
+4. Clique em **Emitir proposta**. Use **Visualizar** para conferir a prévia. Só o profissional tem acesso a essa tela e os botões de resposta ficam desativados. Para guardar um PDF, escolha **Imprimir / salvar PDF**.
+5. Use **WhatsApp** e confirme o destinatário e o envio no aplicativo. Também é possível usar **Copiar link**.
 
 **Mantenha o link em sigilo.** Quem o recebe consegue consultar a proposta, as fotos e o saldo. Se compartilhar por engano, use **Gerenciar link e proposta → Trocar link** para desativar o endereço anterior.
 

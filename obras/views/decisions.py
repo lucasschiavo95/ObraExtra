@@ -1,11 +1,12 @@
 """Resposta pelo link privado e comprovante independente dos eventos financeiros."""
 
+from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from ..forms.proposals import DecisionForm
 from ..models import Proposal
@@ -60,6 +61,19 @@ def public(request, code):
         if record_decision(proposal, **form.cleaned_data):
             return redirect("public", code)
         form.add_error("code", "Código inválido ou expirado. Peça outro se necessário.")
+    return client_page(request, proposal, form)
+
+
+@login_required
+@never_cache
+@require_safe
+def preview(request, pk):
+    """Mostra a visão do cliente sem abrir o fluxo de decisão."""
+    proposal = get_object_or_404(proposal_details(), pk=pk, job__owner=request.user)
+    return client_page(request, proposal, DecisionForm(proposal=proposal), preview=True)
+
+
+def client_page(request, proposal, form, *, preview=False):
     return TemplateResponse(
         request,
         "proposals/proposal.html",
@@ -67,6 +81,7 @@ def public(request, code):
             x=proposal,
             form=form,
             public=True,
+            preview=preview,
             can_decide=proposal.can_decide,
             images=proposal.images.only("position"),
             **pix_context(proposal),

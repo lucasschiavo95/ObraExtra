@@ -36,7 +36,7 @@ def auth(request, signup=False):
     if form.is_valid():
         login(request, form.save() if signup else form.get_user())
         if signup:
-            invite(request, request.user)
+            invite(request, request.user, signup=True)
         return redirect("dashboard")
     return render(request, "accounts/auth.html", {"form": form, "signup": signup})
 
@@ -83,13 +83,15 @@ class ChangePassword(LoginRequiredMixin, PasswordChangeView):
 @never_cache
 @atomic_post
 def verify_email(request):
+    first_access = request.GET.get("origem") == "inicio"
+    destination = "dashboard" if first_access else "profile"
+    user = request.user
+    if not user.email or verified(user):
+        return redirect(destination)
     if request.method == "POST":
-        user = request.user
-        if not user.email or verified(user):
-            return redirect("profile")
         if request.POST.get("action") == "request":
             transaction.on_commit(lambda: invite(request, user))
-            return redirect("verify_email")
+            return redirect(request.get_full_path())
         if consume(
             user.email, account_scope(user), request.POST.get("code", "").strip()
         ):
@@ -97,11 +99,11 @@ def verify_email(request):
                 owner=user, defaults={"address": user.email}
             )
             messages.success(request, "E-mail verificado.")
-            return redirect("profile")
+            return redirect(destination)
         messages.error(
             request, "Código inválido, expirado ou sem tentativas restantes."
         )
-    return render(request, "accounts/verify_email.html")
+    return render(request, "accounts/verify_email.html", {"first_access": first_access})
 
 
 @login_required
@@ -128,7 +130,7 @@ def change_email(request):
     )
 
 
-def invite(request, user):
+def invite(request, user, *, signup=False):
     error = send_code(
         user.email, account_scope(user), "ObraExtra · Verifique seu e-mail"
     )
@@ -137,5 +139,6 @@ def invite(request, user):
     else:
         messages.success(
             request,
-            "Código enviado. Em Minha conta, confirme seu e-mail em até 10 minutos.",
+            "Enviamos um código ao seu e-mail. Ele vale por 10 minutos.",
+            extra_tags="verify-account" if signup else "",
         )

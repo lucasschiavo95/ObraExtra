@@ -2,14 +2,20 @@
 {% block title %}Verificar e-mail · ObraExtra{% endblock %}
 {% block content %}
 <section class="sheet">
-    <a href="{% url 'profile' %}">← Minha conta</a>
+    {% if first_access %}
+        <a href="{% url 'dashboard' %}">← Voltar ao início</a>
+    {% else %}
+        <a href="{% url 'profile' %}">← Minha conta</a>
+    {% endif %}
     <h1>Verificar meu e-mail</h1>
-    <p>Confirme o acesso a {{ user.email }} para poder exigir um código nas propostas dos seus clientes.</p>
+    <p>Digite o código de seis dígitos enviado para <b>{{ user.email }}</b>. Se ainda não recebeu, use <b>Enviar novo código</b>.</p>
+    <p>Depois de verificar seu e-mail, você poderá pedir que o cliente também confirme a resposta com um código.</p>
     <form method="post">{% csrf_token %}
         <label for="code">Código válido por 10 minutos</label>
-        <input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required>
+        <input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required>
         <button>Confirmar e-mail</button>
         <button formnovalidate class="plain" name="action" value="request">Enviar novo código</button>
     </form>
+    {% if first_access %}<p><a href="{% url 'dashboard' %}">Continuar e verificar depois</a></p>{% endif %}
 </section>
 {% endblock %}

@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+BROWSER_SUITES = ("checks.browser", "checks.first_use")
 
 
 def run(*args, **environment):
@@ -28,7 +29,7 @@ def verify(*, webkit):
         "manage.py",
         "test",
         "obras",
-        "checks.browser",
+        *BROWSER_SUITES,
         "checks.test_backup",
         LAYOUT_BROWSER="chromium",
     )
@@ -37,7 +38,7 @@ def verify(*, webkit):
             python,
             "manage.py",
             "test",
-            "checks.browser",
+            *BROWSER_SUITES,
             LAYOUT_BROWSER="webkit",
             SCREENSHOTS="",
         )

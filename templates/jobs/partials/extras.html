@@ -1,0 +1,63 @@
+{% load br %}
+<section class="panel" aria-labelledby="extras-title">
+    <div class="panel-head">
+        <h2 id="extras-title"><span>Serviços </span>adicionais</h2>
+        {% if job and not job.archived %}
+            <a class="button" href="{% url 'new_extra' job.id %}">＋ Novo adicional</a>
+        {% elif not job and active_jobs %}
+            <button id="choose" aria-haspopup="dialog" hidden>＋ Novo adicional</button>
+        {% endif %}
+    </div>
+    {% if rows %}
+        <div class="filters" role="search" aria-label="Filtrar adicionais" hidden>
+            <div class="query">
+                {% include "components/icon.html" with name="search" %}
+                <input type="search" aria-label="Pesquisar serviço, obra ou cliente" placeholder="Buscar serviço, obra ou cliente" id="search">
+            </div>
+            <select aria-label="Situação" id="filter">
+                <option value="">Todas as situações</option>
+                <option>Pendente</option>
+                <option>Aprovado</option>
+                <option>Em atraso</option>
+                <option>Ajuste pendente</option>
+                <option>Recebido</option>
+                <option>Revisão</option>
+                <option>Expirado</option>
+                <option>A devolver</option>
+                <option>Recusado</option>
+                <option>Cancelado</option>
+                <option>Substituído</option>
+            </select>
+        </div>
+        <div class="filter-feedback" hidden>
+            <span id="result-count" aria-live="polite" aria-atomic="true"></span>
+            <button type="button" id="reset" class="plain">Limpar filtros</button>
+        </div>
+        <div class="columns" aria-hidden="true"><span>Serviço</span><span>Situação</span><span>Valor</span></div>
+        {% for x in rows %}
+            <a class="item" data-state="{{ x.label }}"{% if x.overdue %} data-late{% endif %}{% if x.pending_change %} data-adjusting{% endif %} href="{% url 'detail' x.id %}">
+                <div class="service">
+                    <strong>{{ x.title }}</strong>
+                    <small>{{ x.job }} · {{ x.job.client }}</small>
+                    <small>#{{ x.id }} · {{ x.created|date:"d/m/Y" }}</small>
+                </div>
+                <span class="pill {{ x.label }}">{{ x.label }}</span>
+                <div class="amount">
+                    <b>{{ x.net_total|br }}</b>
+                    {% if x.overdue %}<small class="late">{{ x.overdue|br }} em atraso</small>{% endif %}
+                    {% if x.refund_due %}<small>Devolver {{ x.refund_due|br }}</small>{% endif %}
+                    {% if x.pending_change %}<small>Ajuste pendente</small>{% endif %}
+                    {% if x.label == "Aprovado" and x.paid %}<small>Faltam {{ x.balance|br }}</small>{% endif %}
+                </div>
+                {% include "components/icon.html" with name="arrow" %}
+            </a>
+        {% endfor %}
+        <p id="empty" hidden>Confira o termo pesquisado ou escolha outra situação.</p>
+    {% else %}
+        {% if not job and not active_jobs %}
+            <p class="hint">Todas as obras estão arquivadas. Selecione uma obra para reativá-la ou cadastre uma nova.</p>
+        {% else %}
+            <p class="hint">Nenhum adicional registrado.{% if not job.archived %} Crie uma proposta para enviar ao cliente.{% endif %}</p>
+        {% endif %}
+    {% endif %}
+</section>

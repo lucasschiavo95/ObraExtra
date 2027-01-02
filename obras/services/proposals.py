@@ -5,11 +5,23 @@ from django.utils import timezone
 from ..models import Adjustment, BusinessProfile, Proposal, ProposalImage, token
 
 
-def issue_proposal(proposal, job, previous=None, *, photos=(), drop_photos=False):
+def issue_proposal(
+    proposal,
+    job,
+    previous=None,
+    *,
+    profile,
+    business_name=None,
+    photos=(),
+    drop_photos=False,
+):
     """Executada na transação que valida a obra e a versão anterior."""
     proposal.job = job
     proposal.previous = previous
-    profile = BusinessProfile.objects.filter(owner_id=job.owner_id).first()
+    if profile is None and business_name:
+        profile, _ = BusinessProfile.objects.get_or_create(
+            owner_id=job.owner_id, defaults={"name": business_name}
+        )
     if profile:
         proposal.issuer = profile.name
         proposal.contact = profile.contact

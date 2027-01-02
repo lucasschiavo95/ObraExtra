@@ -5,7 +5,7 @@
     <div class="share-links">
         <button id="copy">{% include "components/icon.html" with name="copy" %}Copiar link</button>
         <a class="button secondary" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text={{ link|urlencode:'' }}">WhatsApp ↗</a>
-        <a class="button secondary" target="_blank" rel="noopener" href="{{ link }}">Visualizar ↗</a>
+        <a class="button secondary" href="{% url 'preview' x.id %}">Visualizar</a>
     </div>
     <small class="copy-feedback" id="copy-feedback" aria-live="polite"></small>
     {% if not x.revision and not x.job.archived %}

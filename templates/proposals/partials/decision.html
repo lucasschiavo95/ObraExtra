@@ -2,8 +2,9 @@
 {% if can_decide %}
     <section id="resposta" tabindex="-1" class="screen panel">
         <h2>{% if x.pending_change %}Resposta ao ajuste{% else %}Sua decisão{% endif %}</h2>
+        {% if preview %}<fieldset disabled class="preview-fields">{% endif %}
         {% if x.client_email %}
-            <form method="post" action="{% url 'request_code' x.token %}">{% csrf_token %}
+            <form method="post"{% if not preview %} action="{% url 'request_code' x.token %}"{% endif %}>{% csrf_token %}
                 <p>Solicite o código no e-mail já cadastrado pelo prestador. Ele vale por 10 minutos.</p>
                 <button class="plain">Enviar código por e-mail</button>
                 {% if request.GET.envio == 'ok' %}<p role="status">Código enviado. Verifique sua caixa de entrada.</p>
@@ -19,7 +20,7 @@
                 <button name="action" value="Aceito" data-confirm="Aceitar o novo total de {{ x.pending_change.value|br }}?">Aceitar ajuste para {{ x.pending_change.value|br }}</button>
                 <button class="plain" name="action" value="Rejeitado" data-confirm="Manter o valor atual?">Recusar ajuste</button>
             {% else %}
-                <button name="action" value="Aprovado" data-confirm="Confirmar serviço, prazo e valor integral de {{ x.total|br }} sem alterações?">Aprovar sem alterações · {{ x.total|br }}</button>
+                <button name="action" value="Aprovado" data-confirm="Confirmar serviço, prazo e valor integral de {{ x.total|br }} sem alterações?"><span>Aprovar sem alterações · <span class="approval-amount">{{ x.total|br }}</span></span></button>
                 <details {% if form.note.errors or form.note.value %}open{% endif %}>
                     <summary>Solicitar revisão ou recusar</summary>
                     {{ form.note.as_field_group }}
@@ -28,6 +29,7 @@
                 </details>
             {% endif %}
         </form>
+        {% if preview %}</fieldset>{% endif %}
     </section>
 {% elif x.expired %}
     <p class="warning">Prazo de resposta encerrado. Peça uma nova versão ao prestador.</p>

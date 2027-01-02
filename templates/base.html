@@ -47,7 +47,16 @@
             </nav>
         </header>
         <main id="conteudo" tabindex="-1">
-            {% if not public %}{% for message in messages %}<p role="status" class="{{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
+            {% if not public %}
+                {% for message in messages %}
+                    <p role="status" class="{{ message.tags }}">
+                        {{ message }}
+                        {% if message.extra_tags == 'verify-account' %}
+                            <a href="{% url 'verify_email' %}?origem=inicio">Verificar e-mail →</a>
+                        {% endif %}
+                    </p>
+                {% endfor %}
+            {% endif %}
             {% block content %}{% endblock %}
             <footer class="screen policies">
                 <a href="{% url 'privacy' %}">Privacidade</a>

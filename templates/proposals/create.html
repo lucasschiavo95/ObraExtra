@@ -49,16 +49,17 @@
                 </details>
                 <details {% if form.client_email.errors or old.client_email %}open{% endif %}>
                     <summary>Exigir código por e-mail</summary>
-                    <p>Opcional. Verifique seu e-mail em Minha conta antes de usar. Confira o endereço do cliente por um canal confiável. Quem tiver o link poderá ver a proposta.</p>
+                    <p>Quem tiver o link poderá ver a proposta. Para exigir um código na resposta, confirme o e-mail do cliente antes de preencher.</p>
+                    {% if not form.email_verified %}<p><a href="{% url 'verify_email' %}" target="_blank" rel="noopener">Verifique seu e-mail em outra aba ↗</a> e volte aqui para emitir com código.</p>{% endif %}
                     {{ form.client_email.as_field_group }}
                 </details>
             </section>
             <section class="panel review">
                 <h2>Resumo da proposta</h2>
-                {% if user.business.name %}
-                    <small>Prestador · {{ user.business.name }}{% if user.business.contact %} · {{ user.business.contact }}{% endif %}</small>
+                {% if profile.name %}
+                    <small>Prestador · {{ profile.name }}{% if profile.contact %} · {{ profile.contact }}{% endif %}</small>
                 {% else %}
-                    <p class="hint"><a href="{% url 'profile' %}">Preencha seu perfil</a> para incluir nome e contato na proposta.</p>
+                    {{ form.business_name.as_field_group }}
                 {% endif %}
                 {{ form.photos.as_field_group }}
                 {% if old %}<p>Sem novos arquivos, as fotos anteriores serão mantidas. Um novo envio substitui todas as fotos desta revisão.</p>{{ form.drop_photos.as_field_group }}{% endif %}

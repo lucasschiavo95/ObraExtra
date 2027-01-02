@@ -7,7 +7,22 @@ from .media import normalize
 
 
 class Signup(UserCreationForm):
-    email = forms.EmailField(label="E-mail para recuperação", max_length=254)
+    email = forms.EmailField(
+        label="E-mail para recuperação",
+        max_length=254,
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields[
+            "username"
+        ].help_text = "Para entrar, use um nome sem espaços, como joao.reformas."
+        self.fields[
+            "password1"
+        ].help_text = "Use pelo menos 8 caracteres. Evite senhas comuns, só números ou dados pessoais."
+        self.fields["password2"].label = "Repita a senha"
+        self.fields["password2"].help_text = ""
 
     class Meta(UserCreationForm.Meta):
         fields = ("username", "email")

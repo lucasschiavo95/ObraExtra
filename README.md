@@ -32,7 +32,7 @@ _As telas usam dados fictícios. O link privado foi ocultado._
 
 Siga o [passo a passo para Windows, Linux ou macOS](docs/desenvolvimento.md#executar-localmente). Com o projeto em execução, abra [a demonstração](http://127.0.0.1:8000/#demo) e escolha os valores de uma proposta. A simulação não salva dados.
 
-Para testar o fluxo completo, crie uma conta, emita uma proposta e abra o link em uma janela anônima no mesmo computador. Nessa janela, responda como cliente.
+Para testar o fluxo completo, crie uma conta e emita uma proposta. **Visualizar** abre uma prévia sem permitir respostas. Para responder como cliente, use **Copiar link** e abra o endereço em uma janela anônima no mesmo computador.
 
 ## Outros guias
 

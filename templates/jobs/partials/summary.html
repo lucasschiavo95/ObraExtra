@@ -1,0 +1,29 @@
+{% load br %}
+<section class="overview" aria-label="Resumo financeiro">
+    <div class="banner">
+        <div>
+            {% if rows %}
+                <small>Valor atualizado {% if job %}da obra{% else %}dos contratos{% endif %}</small>
+                <strong class="total">{{ total|br }}</strong>
+                <div class="breakdown"><span>Original {{ base|br }}</span><b>+ {{ approved|br }} em adicionais aprovados</b></div>
+            {% else %}
+                <small>{% if job %}Contrato original{% else %}Total dos contratos{% endif %}</small>
+                <strong class="total">{{ base|br }}</strong>
+                {% if job %}<span>{{ job.name }} · {{ job.client }}</span>{% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% if rows %}
+        <dl class="stats" aria-label="Valores dos serviços adicionais">
+            <div><dt>{% include "components/icon.html" with name="clock" %}Em aprovação</dt><dd>{{ pending|br }}</dd></div>
+            <div><dt>{% include "components/icon.html" with name="incoming" %}A receber</dt><dd>{{ due|br }}</dd></div>
+            <div><dt>{% include "components/icon.html" with name="check" %}Recebido</dt><dd>{{ paid|br }}</dd></div>
+        </dl>
+    {% endif %}
+</section>
+{% if overdue or refund_due %}
+    <div class="warning line">
+        {% if overdue %}<span>Em atraso · <b>{{ overdue|br }}</b></span>{% endif %}
+        {% if refund_due %}<span>A devolver · <b>{{ refund_due|br }}</b></span>{% endif %}
+    </div>
+{% endif %}

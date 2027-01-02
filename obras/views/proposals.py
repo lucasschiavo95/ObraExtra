@@ -9,7 +9,7 @@ from django.views.decorators.cache import never_cache
 
 from ..forms.payments import PaymentForm
 from ..forms.proposals import AdjustmentForm, ProposalForm
-from ..models import Adjustment, Job, Proposal
+from ..models import Adjustment, BusinessProfile, Job, Proposal
 from ..queries import proposal_details
 from ..services.payments import record_refund
 from ..services.proposals import (
@@ -36,23 +36,36 @@ def create(request, job_id, previous=None):
             revision=None,
         )
         initial = {k: getattr(old, k) for k in ProposalForm.Meta.fields}
+    profile = (
+        BusinessProfile.objects.defer("logo_data").filter(owner=request.user).first()
+    )
     form = ProposalForm(
         request.POST if request.method == "POST" else None,
         request.FILES if request.method == "POST" else None,
         initial=initial,
         owner=request.user,
+        profile=profile,
     )
     if form.is_valid():
         proposal = issue_proposal(
             form.save(commit=False),
             job,
             old,
+            profile=profile,
+            business_name=form.cleaned_data.get("business_name"),
             photos=form.cleaned_data["photos"],
             drop_photos=form.cleaned_data["drop_photos"],
         )
         return redirect("detail", proposal.pk)
     return TemplateResponse(
-        request, "proposals/create.html", dict(form=form, job=job, old=old)
+        request,
+        "proposals/create.html",
+        dict(
+            form=form,
+            job=job,
+            old=old,
+            profile=profile,
+        ),
     )
 
 
